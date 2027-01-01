@@ -101,7 +101,7 @@ Use a warm orange poster with two joined boxes, a heart and a star. Keep the two
 
 ## Four in a Row
 
-Keep the golden-yellow poster beside Dots & Boxes. Two players take turns dropping raspberry hearts and blue stars into seven columns on a six-row board. Keep the playing pieces and turn indicator flat, with centered symbols and no bottom shadow. Make each column one accessible target. Show falling pieces behind the board, visible only through the circular openings. Accelerate new pieces under gravity, give one small rebound proportional to drop height and trigger haptics on first contact. Stagger rapid drops in the same column. Place pieces immediately on resume or with Reduce Motion. Highlight winning lines in gold and announce the result. Keep saves independent, confirm restarts and alternate starters on rematch.
+Keep the golden-yellow poster beside Dots & Boxes. Two players take turns dropping raspberry hearts and blue stars into seven columns on a six-row board. Keep the playing pieces and turn indicator flat, with centered symbols and no bottom shadow. Make each column one accessible target. Show falling pieces behind the board, visible only through the circular openings. Accelerate new pieces under gravity, give one small rebound proportional to drop height and trigger haptics on first contact. Stagger rapid drops in the same column. Place pieces immediately on resume or with Reduce Motion. After the last piece settles, connect the winning symbols in their player color, dim the remaining slots and announce the result. Use one small confetti burst around a new winning line only, skipping it on resume and with Reduce Motion. Keep saves independent, confirm restarts and alternate starters on rematch.
 
 ## Before finishing UI work
 

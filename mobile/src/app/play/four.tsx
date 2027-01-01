@@ -3,16 +3,18 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
+  cancelAnimation, Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { GameHeader } from '@/components/game-header';
 import { Icon } from '@/components/icons';
+import { iconShapes } from '@/components/icons/shapes';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
+import { WinConfetti } from '@/components/win-confetti';
 import { Colors } from '@/constants/theme';
 import { columns, drop, newMatch, position, rematch, restoreMatch, rows, type Match, type Player } from '@/lib/four';
 import { dropMotion, nextRelease } from '@/lib/four-motion';
@@ -27,7 +29,7 @@ const pieceGap = 8;
 const topDown = Array.from({ length: rows }, (_, i) => rows - i - 1);
 
 // The board face sits above every moving piece. Only the circular openings show through.
-function BoardFace({ side, padding, winning }: { side: number; padding: number; winning: Set<number> }) {
+function BoardFace({ side, padding }: { side: number; padding: number }) {
   const radius = (side - pieceGap) / 2;
   const width = columns * side;
   const height = rows * side;
@@ -45,11 +47,38 @@ function BoardFace({ side, padding, winning }: { side: number; padding: number; 
     <Svg width={width} height={height} pointerEvents="none" aria-hidden
       style={{ position: 'absolute', top: padding, left: padding }}>
       <Path d={face} fill={Colors.text} fillRule="evenodd" />
-      {Array.from(winning, index => (
-        <Circle key={index} cx={(index % columns + 0.5) * side} cy={(rows - Math.floor(index / columns) - 0.5) * side}
-          r={radius + 1.5} fill="none" stroke={Colors.gold} strokeWidth={3} />
-      ))}
     </Svg>
+  );
+}
+
+function WinningLine({ side, padding, player, winning, last, animate }: {
+  side: number; padding: number; player: Player; winning: Set<number>; last: number; animate: boolean;
+}) {
+  const { icon, color } = players[player];
+  const size = side - pieceGap;
+  const symbol = size * 0.65;
+  const x = (index: number) => (index % columns + 0.5) * side;
+  const y = (index: number) => (rows - Math.floor(index / columns) - 0.5) * side;
+  const cells = Array.from(winning);
+
+  // Every winning run passes through the last piece, including simultaneous wins.
+  return (
+    <Animated.View pointerEvents="none" style={styles.result} entering={animate ? FadeIn.duration(180) : undefined}>
+      <Svg width={columns * side} height={rows * side} aria-hidden>
+        <Rect width="100%" height="100%" fill={Colors.text} opacity={0.52} />
+        {cells.map(index => index !== last && (
+          <Line key={index} x1={x(last)} y1={y(last)} x2={x(index)} y2={y(index)}
+            stroke={color} strokeWidth={size} strokeLinecap="round" />
+        ))}
+        {cells.map(index => (
+          <Path key={index} d={iconShapes[icon].filled} fill={Colors.onButton}
+            transform={`translate(${x(index) - symbol / 2} ${y(index) - symbol / 2}) scale(${symbol / 20})`} />
+        ))}
+      </Svg>
+      {animate && (
+        <WinConfetti origins={cells.map(index => ({ x: x(index) + padding, y: y(index) + padding }))} />
+      )}
+    </Animated.View>
   );
 }
 
@@ -69,7 +98,7 @@ function impact(won: boolean) {
   void feedback.catch(() => {});
 }
 
-type Drop = { start: number; distance: number; won: boolean };
+type Drop = { start: number; distance: number; won: boolean; onSettled?: () => void };
 
 function BoardPiece({ player, size, motion }: {
   player: Player; size: number; motion?: Drop;
@@ -82,13 +111,15 @@ function BoardPiece({ player, size, motion }: {
   useEffect(() => {
     if (!move) return;
     const { fallMs, riseMs, reboundRows } = dropMotion(move.distance);
-    const { won } = move;
+    const { won, onSettled } = move;
     offset.set(withDelay(Math.max(0, move.start - performance.now()), withSequence(
       withTiming(0, { duration: fallMs, easing: Easing.in(Easing.quad) }, finished => {
         if (finished) scheduleOnRN(impact, won);
       }),
       withTiming(-reboundRows, { duration: riseMs, easing: Easing.out(Easing.quad) }),
-      withTiming(0, { duration: riseMs, easing: Easing.in(Easing.quad) }),
+      withTiming(0, { duration: riseMs, easing: Easing.in(Easing.quad) }, finished => {
+        if (finished && onSettled) scheduleOnRN(onSettled);
+      }),
     )));
     return () => cancelAnimation(offset);
   }, [move, offset]);
@@ -111,6 +142,7 @@ export default function FourInARow() {
   }));
   const releases = useRef(Array<number>(columns).fill(0));
   const current = useRef(match);
+  const [settled, setSettled] = useState<Match | null>(null);
   const [restart, setRestart] = useState(false);
   const [temporary, setTemporary] = useState(false);
   const reduced = useReducedMotion();
@@ -124,6 +156,7 @@ export default function FourInARow() {
   const preferred = Math.min(68, (gridWidth - 40) / columns, boardHeight / rows);
   const side = Math.floor(Math.min(gridWidth / columns, Math.max(44, preferred)));
   const { board, heights, turn, winning, winner, finished, last } = position(match);
+  const showWin = winner && (!motion || reduced || settled === match);
   const canRestart = match.moves.length > 0 && !finished;
   const active = winner ?? turn;
   const draw = finished && !winner;
@@ -148,7 +181,10 @@ export default function FourInARow() {
     const distance = rows + 1 - result.heights[col];
     const start = Math.max(now, releases.current[col]);
     releases.current[col] = nextRelease(start, distance);
-    commit(next, { start, distance, won });
+    commit(next, {
+      start, distance, won,
+      onSettled: won ? () => setSettled(next) : undefined,
+    });
   }
 
   return (
@@ -161,8 +197,8 @@ export default function FourInARow() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.status} accessible accessibilityLiveRegion="polite">
           {!draw && <Piece player={active} size={32} />}
-          <ThemedText type="button" style={[styles.label, !draw && { color: players[active].ink }]}>
-            {winner ? `Player ${winner} wins!` : draw ? 'It’s a draw!' : `Player ${turn}’s turn`}
+          <ThemedText type={showWin ? 'pageTitle' : 'button'} style={[styles.label, !draw && { color: players[active].ink }]}>
+            {showWin ? `Player ${winner} wins!` : draw ? 'It’s a draw!' : `Player ${active}’s turn`}
           </ThemedText>
         </View>
         <View style={styles.playArea}>
@@ -171,7 +207,9 @@ export default function FourInARow() {
               const disabled = finished || count === rows;
               const pieces = Array.from({ length: count }, (_, row) => {
                 const id = board[row * columns + col];
-                return id && players[id].icon;
+                if (!id) return '';
+                const highlighted = showWin && winning.has(row * columns + col);
+                return highlighted ? `winning ${players[id].icon}` : players[id].icon;
               }).join(', ');
               return (
                 <Pressable key={col} accessibilityRole="button" disabled={disabled} accessibilityState={{ disabled }}
@@ -196,11 +234,14 @@ export default function FourInARow() {
                 </Pressable>
               );
             })}
-            <BoardFace side={side} padding={padding} winning={winning} />
+            <BoardFace side={side} padding={padding} />
+            {showWin && (
+              <WinningLine side={side} padding={padding} player={winner} winning={winning} last={last} animate={!!motion && !reduced} />
+            )}
           </View>
         </View>
         <View style={styles.footer}>
-          {finished ? (
+          {showWin || draw ? (
             <RaisedButton label="Rematch" onPress={() => commit(rematch(match))} />
           ) : !match.moves.length && (
             <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
@@ -232,6 +273,7 @@ const styles = StyleSheet.create({
   label: { flexShrink: 1, textAlign: 'center', fontWeight: '900' },
   playArea: { flexGrow: 1, justifyContent: 'center' },
   board: { flexDirection: 'row', backgroundColor: Colors.text, borderRadius: 22, overflow: 'hidden' },
+  result: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
   cell: { alignItems: 'center', justifyContent: 'center' },
   socket: { position: 'absolute', backgroundColor: Colors.backgroundElement, borderTopWidth: 4, borderColor: Colors.line },
   piece: { alignItems: 'center', justifyContent: 'center' },
