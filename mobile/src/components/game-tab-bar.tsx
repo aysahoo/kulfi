@@ -9,7 +9,7 @@ import { iconTiming, useIconPress } from '@/components/icons/motion';
 import { themed, useTheme } from '@/hooks/use-theme';
 
 const tabIconSize = 30;
-const navIcons = { index: 'heart', profile: 'profile' } as const;
+const navIcons = { index: 'heart', profile: 'account' } as const;
 
 function tapFeedback() {
   if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => {});

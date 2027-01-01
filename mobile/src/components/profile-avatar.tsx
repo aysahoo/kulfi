@@ -6,10 +6,11 @@ import { themed, useTheme } from '@/hooks/use-theme';
 
 export const profileAvatarSize = 104;
 
-export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }: {
+export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false, framed = true }: {
   uri?: string | null;
   size?: number;
   partner?: boolean;
+  framed?: boolean;
 }) {
   const colors = useTheme();
   const styles = useStyles();
@@ -18,7 +19,7 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.avatar, {
+      style={[styles.avatar, framed && styles.frame, {
         width: size,
         height: size,
         borderRadius: size / 2,
@@ -33,5 +34,6 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
 }
 
 const useStyles = themed(colors => StyleSheet.create({
-  avatar: { borderWidth: 3, borderColor: colors.background, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  frame: { borderWidth: 3, borderColor: colors.background },
+  avatar: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 }));
