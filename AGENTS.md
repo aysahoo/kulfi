@@ -13,9 +13,9 @@ Keep the screen quiet around the game. Give each screen a clear heading and one 
 - **Games header** — One row with “Games” on the left and the raised search icon on the right. No avatar, wordmark, partner badge, connection status or “Play together” hero. Keep partner information in Profile.
 - **Game library** — Two equal columns, 12 pt gutters and row gaps, even with a single game. Leave an unused slot empty. Each poster is one tappable button with a descriptive accessible name. Never put a separate Play button, category tag or white caption below the artwork.
 - **Game posters** — Full-bleed color, 20 pt corners, a solid 5 pt lower edge and a short white name on the poster. Darken the lower artwork for contrast. Fit the entire foreground illustration, including shadows and sparkles, without stretching or clipping. Background decoration may bleed. Use “Crossword” on the poster and “Mini Crossword” in search, accessibility labels and gameplay.
-- **Search** — Keep the raised close control in the search button’s position. Use a focused rounded input, full-width result rows and a useful empty state. Preserve search terms, clear behavior and return navigation.
-- **Bottom navigation** — Preserve the existing compact icon-only bar. Earth on the left stays disabled until implemented, Games uses the center heart, Profile sits on the right. Search belongs to Games. Keep 30 pt icons, 64 pt tab height, safe-area handling, filled active #090909 and outlined inactive #B5B5B7. No visible labels, colored selection pills or extra divider. Retain accessible labels, tab events, haptics and selection animation.
-- **Profile and settings** — Keep profile content grouped simply, with rounded avatars and clear settings rows. Keep unsupported and coming-soon actions visibly unavailable. Preserve platform-specific app icon selection, custom photo flows, launch artwork and developer previews.
+- **Search** — Keep the raised close control in the search button’s position. Use a focused rounded input, full-width NavigationRow results shared with Profile and a useful empty state. Preserve search terms, clear behavior and return navigation.
+- **Bottom navigation** — Preserve the existing compact icon-only bar. Earth on the left stays disabled until implemented, Games uses the center heart, Profile sits on the right. Search belongs to Games. Keep 30 pt icons, 64 pt tab height, safe-area handling, filled active icons in the progress bar color Colors.primary, all inactive icons including disabled Earth in Colors.iconMuted at full opacity. No visible labels, colored selection pills or extra divider. Retain accessible labels, tab events, haptics and selection animation.
+- **Profile and settings** — Use the shared TabScreen header and margins for Games, Search and Profile. Profile’s raised close button returns to Games. Keep the paired avatars together on soft pink, stack them for large text and separate developer previews from Settings. Keep unsupported and coming-soon actions visibly unavailable. Preserve platform-specific app icon selection, custom photo flows, launch artwork and developer previews.
 
 ## Implementation map
 
@@ -27,8 +27,8 @@ Paths below are relative to `mobile/src/`. Use existing shared components first.
 | Fonts and text | `app/_layout.tsx`, `components/themed-text.tsx` |
 | Controls | `components/raised-button.tsx`, `components/icons/icon-button.tsx` |
 | Icons and animation | `components/icons/shapes.ts`, `components/icons/icon-tokens.ts`, `components/icons/motion.ts` |
-| Library and navigation | `components/game-library.tsx`, `components/game-poster.tsx`, `components/game-tab-bar.tsx` |
-| Gameplay | `app/play/crossword.tsx`, `components/crossword/` |
+| Library and navigation | `components/tab-screen.tsx`, `components/game-library.tsx`, `components/game-poster.tsx`, `components/game-tab-bar.tsx` |
+| Gameplay | `components/game-header.tsx`, `app/play/crossword.tsx`, `components/crossword/` |
 | Profile and settings | `app/(tabs)/profile.tsx`, `components/app-settings.tsx`, `components/settings-sheet.tsx`, `app/app-icon.tsx` |
 
 ## Palette
@@ -38,6 +38,9 @@ Use semantic keys from `Colors` and `SheetColors`. Avoid duplicating hex values 
 | Purpose | Tokens and current values |
 | --- | --- |
 | Canvas and surfaces | background #FFFFFF · backgroundElement #F2F7FB · border #DCE6EC |
+| Board and overlay | line #CFDBE4 · scrim #13232E88 · selectionEdge #9EDFFF |
+| Feedback borders | successBorder #B1E0C9 · errorBorder #DA6674 · neutralEdge #B9CBD6 |
+| Gold feedback | goldTint #FFF0BF · onGoldTint #754200 |
 | Text and icons | text #233546 · textSecondary #53697A · iconMuted #73899A |
 | Selection and focus | accent #0877AB · sky #1CB0F6 · blueEdge #1394CF · backgroundSelected #DDF4FF |
 | Primary action | primary #FF477E · button #D51F60 · buttonEdge #AC164B · onButton #FFFFFF |
@@ -57,7 +60,7 @@ Use `ThemedText` and `useRoundedFont` for inputs. Use locally bundled Nunito Sem
 | Role | Size / line height in logical units | Nunito weight |
 | --- | --- | --- |
 | Display title | 48 / 52 | 900 |
-| Games and Search | 34 / 40 | 900 |
+| Games, Search and Profile | 34 / 40 | 900 |
 | Celebration subtitle | 32 / 44 | 900 |
 | Page title | 21 / 27 | 900 |
 | Poster title | 20 / 23 for all games, 18 / 23 below 350 pt screen width | 900 |
@@ -76,13 +79,15 @@ Use a 4 pt spacing rhythm. Prefer 8 pt within groups, 12–16 pt between control
 - Prefer Reanimated and the existing motion helpers. Icon press in/out is 85/145 ms, tab selection 165 ms, library entrance 260 ms and progress fill 320 ms. Preserve the poster press response of 3 pt travel and 0.985 scale. Honor system Reduce Motion. Avoid decorative loops and blocking transitions.
 - Keep existing haptic feedback on supported devices. Avoid duplicate feedback. Essential information must remain available without sound, vibration or animation.
 
+Use GameHeader for all games. Keep the 21/27 title centered in a 48 pt minimum row with matching 46 pt slots for Back and the game action or round count. Back uses the compact white RaisedButton with a blue chevron.
+
 ## Mini Crossword
 
 Use one status row for elapsed time, current turn and solved fraction. Keep the date, theme and hint actions inside the help sheet. Center the square grid and show only the clue number, direction, clue and necessary feedback above the keyboard. Omit letter counts, decorative markers and instructional copy. Preserve crossing selection, clue switching, partner handoff, hints, daily rollover, persistence and streak logic.
 
 - Give grid tiles rounded corners and solid lower edges. Highlight the current word in pale blue and active square in deep blue. Keep solved cells green and checked mistakes red. Retain accessible row, column, letter and status descriptions.
 - Keep the raised keyboard compact and responsive. Show immediate key feedback. Use the clue panel for concise corrections. Keep previous and next clue controls accessible.
-- Center the 21/27 Mini Crossword title between Back and Help. Place the timer, turn and solved count in the row below. Use 24 pt icons with 44 pt targets, a blue help icon, 16 pt turn label and 14 pt tabular numbers. Keep the rounded 16 pt progress bar below the status row. Use a raspberry fill with a small highlight, numeric count and accessible value. Animate real progress only.
+- Center the 21/27 Mini Crossword title between Back and the matching raised blue info control for hints and puzzle details. Leave at least 8 pt on either side of the title and 12 pt before the status row. Use 24 pt icons with at least 44 pt targets, a 16 pt turn label and 14 pt tabular numbers. Keep the rounded 16 pt progress bar below the status row. Use a raspberry fill with a small highlight, numeric count and accessible value. Animate real progress only.
 - Keep Check word secondary and disabled when unavailable. Reveal a letter is the primary hint action. Preserve dismissal and the hint count.
 - Celebrate completion with Kulfi’s paired hearts, streak, time, words, hints, shared prompt and a single Back to games action. Keep the result readable with reduced motion.
 
@@ -93,6 +98,10 @@ Keep Word Relay beside Crossword in the two-column library with its purple poste
 ## Dots & Boxes
 
 Use a warm orange poster with two joined boxes, a heart and a star. Keep the two-player, same-device match independent of daily puzzles. Give each available line a distinct tap target. Show ownership with raspberry hearts and blue stars. Keep the score badges and current turn in one row above the board. Show the short rule only before the first move. Closing one or two boxes keeps the turn. Preserve local resume, confirmation before restarting and alternate starters on rematch.
+
+## Four in a Row
+
+Keep the golden-yellow poster beside Dots & Boxes. Two players take turns dropping raspberry hearts and blue stars into seven columns on a six-row board. Keep the playing pieces and turn indicator flat, with centered symbols and no bottom shadow. Make each column one accessible target. Show falling pieces behind the board, visible only through the circular openings. Accelerate new pieces under gravity, give one small rebound proportional to drop height and trigger haptics on first contact. Stagger rapid drops in the same column. Place pieces immediately on resume or with Reduce Motion. Highlight winning lines in gold and announce the result. Keep saves independent, confirm restarts and alternate starters on rematch.
 
 ## Before finishing UI work
 

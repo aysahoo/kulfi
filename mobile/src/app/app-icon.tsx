@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Icon } from '@/components/icons';
-import { SettingsSheet } from '@/components/settings-sheet';
+import { IconButton } from '@/components/icons/icon-button';
+import { SettingsSheet, SettingsSheetHeader } from '@/components/settings-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, SheetColors, Spacing } from '@/constants/theme';
 import { appIcon, appIconQueryOptions, appIcons, setAppIconSelection, type IconName } from '@/lib/app-icons';
@@ -135,14 +136,11 @@ export default function AppIconScreen() {
 
   const content = (
     <>
-      {!isIOS && (
-        <View style={[styles.header, !isMobile && styles.pageHeader]}>
-          <ThemedText accessibilityRole="header" style={[styles.heading, textColor]}>App Icon</ThemedText>
-          {!isMobile && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Close app icon picker" onPress={closeAppIconPicker} style={styles.close}>
-              <Icon name="close" size={18} color={theme.textSecondary} />
-            </Pressable>
-          )}
+      {isAndroid && <SettingsSheetHeader title="App icon" closeLabel="Close app icon picker" onClose={dismissSheet} />}
+      {!isMobile && (
+        <View style={styles.header}>
+          <ThemedText accessibilityRole="header" type="pageTitle">App icon</ThemedText>
+          <IconButton name="close" label="Close app icon picker" color={theme.text} onPress={closeAppIconPicker} />
         </View>
       )}
       <View style={styles.gallery}>
@@ -186,7 +184,7 @@ export default function AppIconScreen() {
         {isMobile && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Custom Icon"
+            accessibilityLabel="Custom icon"
             accessibilityHint="Opens the photo gallery"
             accessibilityState={{ busy: photoShortcut.isPending }}
             disabled={photoShortcut.isPending}
@@ -237,7 +235,7 @@ export default function AppIconScreen() {
 
   if (isIOS) {
     return (
-      <SettingsSheet title="App Icon" onClose={closeAppIconPicker}>
+      <SettingsSheet title="App icon" closeLabel="Close app icon picker" onClose={closeAppIconPicker}>
         {content}
       </SettingsSheet>
     );
@@ -265,7 +263,7 @@ export default function AppIconScreen() {
         ]}>
         {isAndroid && (
           <View style={styles.handleArea} {...sheetGesture.panHandlers}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close app icon picker" onPress={dismissSheet} style={styles.handleButton}>
+            <Pressable accessible={false} style={styles.handleButton} onPress={dismissSheet}>
               <View style={[styles.handle, { backgroundColor: theme.textSecondary }]} />
             </Pressable>
           </View>
@@ -301,10 +299,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: Spacing.two,
   },
-  header: { justifyContent: 'center', paddingHorizontal: Spacing.three },
-  pageHeader: { minHeight: 44, paddingHorizontal: 44 },
-  heading: { fontSize: 23, lineHeight: 29, fontWeight: 900, textAlign: 'center' },
-  close: { position: 'absolute', right: 0, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   note: { paddingHorizontal: Spacing.three },
   gallery: { width: '100%', maxWidth: 440, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.three, paddingTop: Spacing.one, paddingBottom: Spacing.two },
   option: { width: '25%', paddingHorizontal: Spacing.one, alignItems: 'center', gap: Spacing.two },

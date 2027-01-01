@@ -8,8 +8,6 @@ import { Icon, type IconName, iconMotion } from '@/components/icons';
 import { iconTiming, useIconPress } from '@/components/icons/motion';
 import { Colors } from '@/constants/theme';
 
-const active = '#090909';
-const inactive = '#B5B5B7';
 const tabIconSize = 30;
 const navIcons = { index: 'heart', profile: 'profile' } as const;
 
@@ -36,7 +34,7 @@ function Tab({ name, label, selected, onPress, onLongPress }: {
     <Pressable
       accessibilityRole="tab"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={onPress}
       onLongPress={onLongPress}
       onPressIn={press.onPressIn}
@@ -44,10 +42,10 @@ function Tab({ name, label, selected, onPress, onLongPress }: {
       style={styles.tab}>
       <Animated.View pointerEvents="none" style={press.style}>
         <Animated.View style={outline}>
-          <Icon name={name} color={inactive} size={tabIconSize} />
+          <Icon name={name} color={Colors.iconMuted} size={tabIconSize} />
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, filled]}>
-          <Icon name={name} color={active} variant="filled" size={tabIconSize} />
+          <Icon name={name} color={Colors.primary} variant="filled" size={tabIconSize} />
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -62,8 +60,8 @@ export function GameTabBar({ state, descriptors, emitter, navigateToTab, insets 
       paddingRight: insets.right,
     }]}>
       <View style={styles.tab} accessible accessibilityRole="tab" accessibilityLabel="Earth"
-        accessibilityState={{ disabled: true, selected: false }}>
-        <Icon name="earth" color={inactive} size={tabIconSize} />
+        aria-disabled aria-selected={false}>
+        <Icon name="earth" color={Colors.iconMuted} size={tabIconSize} />
       </View>
       {state.routes.map((route, index) => {
         if (route.name !== 'index' && route.name !== 'profile') return null;

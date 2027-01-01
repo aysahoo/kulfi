@@ -16,10 +16,14 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { GamePoster } from '@/components/game-poster';
+import { Icon } from '@/components/icons';
 import { PebbleAssemblyArtwork, pebbleAssemblyDuration } from '@/components/pebble-assembly';
 import { PebbleShine, SplashSpark, type Spark } from '@/components/pebble-splash-effects';
 import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
+import { tabStyles } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
+import { games } from '@/constants/games';
 import { Colors, Spacing } from '@/constants/theme';
 
 const animations = ['Color Wash', 'Soft Bloom'] as const;
@@ -245,11 +249,19 @@ function SplashAnimationPreview({
       }}>
       {!logoOnly && (
         <SafeAreaView edges={fullScreen ? ['top', 'left', 'right'] : []} style={styles.screen}>
-          <View style={[styles.games, fullScreen && styles.gamesFullScreen]}>
-            <ThemedText type={fullScreen ? 'title' : 'smallBold'}>Play together</ThemedText>
-            <View style={styles.entry}>
-              <ThemedText type="small" themeColor="textSecondary">Mini Crossword</ThemedText>
-              {fullScreen && <ThemedText type="button">Take turns solving today’s puzzle.</ThemedText>}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            style={[tabStyles.list, fullScreen && height < 720 && tabStyles.compact, !fullScreen && { width: 390, transformOrigin: 'top left', alignSelf: 'flex-start',
+              transform: [{ scale: width / 390 }] }]}>
+            <View style={tabStyles.actions}>
+              <ThemedText style={tabStyles.title}>Games</ThemedText>
+              <View style={styles.search}><Icon name="search" color={Colors.accent} /></View>
+            </View>
+            <View style={[tabStyles.results, tabStyles.grid]}>
+              {games.map(game => (
+                <View key={game.route} style={tabStyles.tile}>
+                  <GamePoster title={game.name} kind={game.poster} />
+                </View>
+              ))}
             </View>
           </View>
         </SafeAreaView>
@@ -351,9 +363,10 @@ const styles = StyleSheet.create({
   phone: { aspectRatio: 390 / 844, borderRadius: 20, overflow: 'hidden' },
   screen: { flex: 1, backgroundColor: Colors.background, overflow: 'hidden' },
   black: { backgroundColor: defaultSplash.backgroundColor },
-  games: { gap: Spacing.two, padding: Spacing.three },
-  gamesFullScreen: { gap: Spacing.four, padding: Spacing.four },
-  entry: { padding: Spacing.two, gap: Spacing.two, borderRadius: 12, backgroundColor: Colors.backgroundElement },
+  search: {
+    width: 46, height: 48, borderWidth: 2, borderBottomWidth: 6, borderColor: Colors.border,
+    borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+  },
   overlay: { ...StyleSheet.absoluteFill },
   shine: { alignItems: 'center', justifyContent: 'center' },
   splash: { backgroundColor: '#141516' },

@@ -28,7 +28,7 @@ export function CrosswordCompletion({ seconds, words, hints, streak, prompt, fin
       <View style={styles.stats}>
         {[[formatTime(seconds), 'Time'], [`${words}/${words}`, 'Words'], [hints, 'Hints']].map(([value, label]) => (
           <View key={label} style={styles.stat}>
-            <ThemedText type="pageTitle">{value}</ThemedText>
+            <ThemedText type="pageTitle" style={{ fontVariant: ['tabular-nums'] }}>{value}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">{label}</ThemedText>
           </View>
         ))}
@@ -44,13 +44,13 @@ export function CrosswordCompletion({ seconds, words, hints, streak, prompt, fin
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: 22, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  content: { flexGrow: 1, padding: 20, alignItems: 'center', justifyContent: 'center', gap: 10 },
   hearts: { width: 118, height: 90 },
   left: { position: 'absolute', transform: [{ rotate: '-14deg' }] },
   right: { position: 'absolute', right: 0, top: 12, transform: [{ rotate: '14deg' }] },
-  title: { textAlign: 'center', lineHeight: 37 },
-  streak: { color: '#884000', backgroundColor: '#FFF0C6', borderRadius: 14, paddingVertical: 6, paddingHorizontal: 14 },
-  stats: { flexDirection: 'row', marginVertical: 12, gap: 6, alignSelf: 'stretch' },
-  stat: { flex: 1, borderRadius: 16, borderWidth: 2, borderColor: Colors.border, paddingVertical: 12, alignItems: 'center', gap: 2 },
-  prompt: { marginBottom: 12, backgroundColor: Colors.primaryTint, alignSelf: 'stretch', padding: 22, borderRadius: 24, gap: 8 },
+  title: { textAlign: 'center' },
+  streak: { color: Colors.onGoldTint, backgroundColor: Colors.goldTint, borderRadius: 14, paddingVertical: 6, paddingHorizontal: 14 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: 12, gap: 6, alignSelf: 'stretch' },
+  stat: { flexGrow: 1, minWidth: 80, paddingHorizontal: 6, borderRadius: 16, borderWidth: 2, borderColor: Colors.border, paddingVertical: 12, alignItems: 'center', gap: 2 },
+  prompt: { marginBottom: 12, backgroundColor: Colors.primaryTint, alignSelf: 'stretch', padding: 20, borderRadius: 24, gap: 8 },
 });

@@ -6,7 +6,7 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
-import { IconButton } from '@/components/icons/icon-button';
+import { GameHeader } from '@/components/game-header';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { clues } from '@/constants/relay';
@@ -81,11 +81,10 @@ function DailyRelay({ date }: { date: string }) {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
-        <View style={styles.nav}>
-          <IconButton name="back" label="Back" color={Colors.text} onPress={leave} />
-          <ThemedText type="pageTitle" accessibilityRole="header">Word Relay</ThemedText>
-          <ThemedText type="smallBold" themeColor="accent" style={styles.count}>{round + 1} / 2</ThemedText>
-        </View>
+        <GameHeader title="Word Relay" onBack={leave}>
+          <ThemedText type="smallBold" themeColor="accent" style={styles.count}
+            accessibilityLabel={`Word ${round + 1} of 2`}>{round + 1} / 2</ThemedText>
+        </GameHeader>
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compact]}>
           {!done && (
@@ -93,7 +92,7 @@ function DailyRelay({ date }: { date: string }) {
               {message || `Player ${player}’s turn`}
             </ThemedText>
           )}
-          <View key={round} style={styles.board}>
+          <View key={round} style={[styles.board, !done && styles.playArea]}>
             {Array.from({ length: done ? list.length : limit }, (_, row) => {
               const current = row === list.length;
               const word = list[row] ?? (current ? draft : '');
@@ -157,17 +156,17 @@ function DailyRelay({ date }: { date: string }) {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.background },
   container: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 520 },
-  nav: { minHeight: 50, paddingHorizontal: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  count: { width: 44, textAlign: 'center' },
+  count: { fontVariant: ['tabular-nums'], textAlign: 'center' },
   center: { textAlign: 'center' },
-  content: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingBottom: 12 },
+  content: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingTop: 4, paddingBottom: 12 },
   compact: { gap: 6, paddingBottom: 4 },
   tightControls: { gap: 3 },
+  playArea: { flexGrow: 1, justifyContent: 'center' },
   board: { alignItems: 'center', gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   tile: { backgroundColor: Colors.background, borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
     alignItems: 'center', justifyContent: 'center' },
-  active: { backgroundColor: Colors.backgroundSelected, borderColor: '#9EDFFF' },
+  active: { backgroundColor: Colors.backgroundSelected, borderColor: Colors.selectionEdge },
   cursor: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
   controls: { gap: 8, paddingHorizontal: 12 },
   keyboard: { backgroundColor: Colors.backgroundElement, marginHorizontal: -12 },

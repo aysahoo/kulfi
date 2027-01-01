@@ -65,10 +65,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 5 },
   block: { backgroundColor: Colors.border },
   cell: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border, backgroundColor: Colors.background },
-  fixed: { backgroundColor: Colors.successTint, borderColor: '#B1E0C9' },
-  selected: { backgroundColor: Colors.backgroundSelected, borderColor: '#9EDFFF' },
+  fixed: { backgroundColor: Colors.successTint, borderColor: Colors.successBorder },
+  selected: { backgroundColor: Colors.backgroundSelected, borderColor: Colors.selectionEdge },
   active: { backgroundColor: Colors.accent, borderColor: Colors.accent },
-  wrong: { backgroundColor: Colors.errorTint, borderColor: '#DA6674' },
+  wrong: { backgroundColor: Colors.errorTint, borderColor: Colors.errorBorder },
   number: { position: 'absolute', top: 1, left: 4, fontSize: 10, lineHeight: 12, fontWeight: '700' },
   letter: { fontWeight: '900', paddingTop: 4 },
 });

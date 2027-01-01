@@ -59,6 +59,10 @@ const lock: Shape = {
 };
 
 export const iconShapes = {
+  four: {
+    outline: box(3, 3, 14, 14, 3),
+    dots: circle(7, 7, 1.8) + circle(13, 7, 1.8) + circle(7, 13, 1.8) + circle(13, 13, 1.8),
+  },
   boxes: {
     outline: 'M4 4H16V16H4Z',
     dots: circle(4, 4, 2) + circle(4, 16, 2) + circle(16, 4, 2) + circle(16, 16, 2),
@@ -229,6 +233,10 @@ export const iconShapes = {
     filled: 'M2 12V5.5Q2 2 5.5 2H12a1 1 0 0 1 0 2H5.5Q4 4 4 5.5V12a1 1 0 0 1-2 0Z' + box(6, 6, 12, 12, outerRadius) },
   qr: { outline: scanCorners(1), dots: qrTiles(1) },
   scan: { outline: scanCorners(0) + scanDetails(0) },
+  info: {
+    outline: circle(10, 10, 7) + 'M10 9.7v3.4',
+    dots: circle(10, 6.7, 1.1),
+  },
   help: {
     outline: circle(10, 10, 7) + 'M7.8 7.8A2.3 2.3 0 1 1 11 10q-1 .5-1 1.1',
     dots: circle(10, 13.6, 1),

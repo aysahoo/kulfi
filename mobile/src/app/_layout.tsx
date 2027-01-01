@@ -46,11 +46,12 @@ export default function RootLayout() {
               headerTitle: ({ children }) => <ThemedText type="pageTitle">{children}</ThemedText>,
             }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="play/four" options={{ headerShown: false }} />
               <Stack.Screen name="play/boxes" options={{ headerShown: false }} />
               <Stack.Screen name="play/relay" options={{ headerShown: false }} />
               <Stack.Screen name="play/crossword" options={{ headerShown: false }} />
               <Stack.Screen name="icon-gallery" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
-              <Stack.Screen name="splash-lab" options={{ title: 'Splash Lab', headerTransparent: false }} />
+              <Stack.Screen name="splash-lab" options={{ title: 'Splash Lab', headerTitleAlign: 'center', headerTransparent: false }} />
               <Stack.Screen name="app-icon" options={{ headerShown: false, presentation: 'transparentModal', animation: 'none' }} />
             </Stack>
           </View>

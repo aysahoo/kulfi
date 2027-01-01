@@ -7,6 +7,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CrosswordCompletion } from '@/components/crossword/crossword-completion';
 import { CrosswordGrid } from '@/components/crossword/crossword-grid';
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
+import { GameHeader } from '@/components/game-header';
+import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
 import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
@@ -61,13 +63,13 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
-        <View style={styles.nav}>
-          <IconButton name="back" label="Back" color={Colors.text} onPress={exitGame} />
-          <ThemedText type="pageTitle" accessibilityRole="header" style={styles.center}>Mini Crossword</ThemedText>
-          {complete ? <View style={styles.spacer} /> : (
-            <IconButton name="help" label="Hints and puzzle details" color={Colors.accent} onPress={() => setHintsOpen(true)} />
+        <GameHeader title="Mini Crossword" onBack={exitGame}>
+          {!complete && (
+            <RaisedButton compact secondary label="Hints and puzzle details" onPress={() => setHintsOpen(true)}>
+              <Icon name="info" color={Colors.accent} />
+            </RaisedButton>
           )}
-        </View>
+        </GameHeader>
         {!complete && (
           <View style={styles.status}>
             <View style={styles.meta}>
@@ -115,7 +117,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
           <Pressable accessibilityLabel="Close hints" accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={() => setHintsOpen(false)} />
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
             <View style={styles.sheetHeader}>
-              <ThemedText type="pageTitle">Hints used · {game.hints}</ThemedText>
+              <ThemedText type="pageTitle" accessibilityRole="header" style={styles.flex}>Hints used · {game.hints}</ThemedText>
               <IconButton name="close" label="Close" color={Colors.text} onPress={() => setHintsOpen(false)} />
             </View>
             <ThemedText type="small" themeColor="textSecondary">{puzzle.theme} · {formatEntryDate(date, 'short')}</ThemedText>
@@ -133,8 +135,6 @@ const styles = StyleSheet.create({
   container: { width: '100%', maxWidth: 520, alignSelf: 'center', flex: 1 },
   flex: { flex: 1 },
   center: { textAlign: 'center', flexShrink: 1 },
-  nav: { minHeight: 48, paddingHorizontal: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  spacer: { width: 44 },
   blue: { color: Colors.accent },
   retry: { backgroundColor: Colors.errorTint },
   correct: { backgroundColor: Colors.successTint },
@@ -143,13 +143,13 @@ const styles = StyleSheet.create({
   glint: { marginHorizontal: 8, marginTop: 4, borderRadius: 2, height: 4, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: 8 },
   board: { flexGrow: 1, justifyContent: 'center' },
-  status: { gap: 10, marginHorizontal: 20, marginTop: 4, marginBottom: 12 },
+  status: { gap: 8, marginHorizontal: 20, marginTop: 12, marginBottom: 8 },
   meta: { gap: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   clock: { flex: 1, minWidth: 44, fontVariant: ['tabular-nums'] },
   count: { flex: 1, minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] },
   clue: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 6, borderRadius: 16 },
   keys: { backgroundColor: Colors.backgroundElement },
-  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#13232E88' },
+  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: Colors.scrim },
   sheet: { alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: Colors.background, padding: 20, gap: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

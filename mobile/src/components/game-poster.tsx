@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop, Text } from 'react-native-svg';
 
@@ -100,7 +101,39 @@ function BoxesArt() {
   );
 }
 
+function FourArt() {
+  return (
+    <View pointerEvents="none" style={styles.art}>
+      <Svg width="100%" height="100%" viewBox="0 0 304 229" aria-hidden>
+        <Path d="M24 59q2 14 14 15-12 2-14 15-2-13-14-15 12-1 14-15M278 126q2 17 16 19-14 2-16 19-2-17-16-19 14-2 16-19" fill="white" />
+        <G transform="rotate(-9 152 112)">
+          <Rect x="49" y="50" width="206" height="156" rx="23" fill="#9F5700" opacity="0.6" />
+          <Rect x="49" y="41" width="206" height="156" rx="23" fill="#102435" />
+          <Rect x="49" y="34" width="206" height="156" rx="23" fill={Colors.text} />
+          {['.b..', 'hhhh', 'bbhb'].join('').split('').map((piece, index) => {
+            const heart = piece === 'h';
+            return (
+              <G key={index} transform={`translate(${80 + index % 4 * 48} ${64 + Math.floor(index / 4) * 48})`}>
+                <Circle r="21" fill={heart ? Colors.gold : '#112434'} />
+                {piece === '.' ? <Circle cy="2" r="18" fill="#FFF5C1" /> : (
+                  <>
+                    <Circle cy="2" r="18" fill={heart ? Colors.buttonEdge : Colors.accent} />
+                    <Circle cy="-2" r="18" fill={heart ? Colors.primary : Colors.sky} />
+                    <Path d={heart ? iconShapes.heart.filled : iconShapes.star.filled}
+                      transform="translate(-13 -15) scale(1.3)" fill="white" />
+                  </>
+                )}
+              </G>
+            );
+          })}
+        </G>
+      </Svg>
+    </View>
+  );
+}
+
 const posters = {
+  four: { Art: FourArt, shade: '#A65B00', edge: '#743600', base: Colors.gold, outer: '#FFDA43', inner: '#FFE983' },
   crossword: { Art: PuzzleArt, shade: '#004C9A', edge: '#00346B', base: Colors.sky, outer: '#43C3FF', inner: '#70D6FF' },
   relay: { Art: RelayArt, shade: '#51168D', edge: '#410978', base: Colors.secondary, outer: '#B775FF', inner: '#CA96FF' },
   boxes: { Art: BoxesArt, shade: '#AA3414', edge: '#82200E', base: '#FF882B', outer: '#FFAA38', inner: '#FFD15C' },
@@ -109,7 +142,7 @@ const posters = {
 export function GamePoster({ title, kind }: { title: string; kind: keyof typeof posters }) {
   const { Art, shade, edge, base, outer, inner } = posters[kind];
   const { width } = useWindowDimensions();
-  const gradient = `shade-${kind}`;
+  const gradient = `shade-${kind}-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <View style={[styles.poster, { borderColor: edge, backgroundColor: base }]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>

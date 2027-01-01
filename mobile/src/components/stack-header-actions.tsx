@@ -11,7 +11,7 @@ function plainItems(element: ReactElement | null) {
 
 export function stackBackAction(visible = true) {
   const render = ({ canGoBack }: NativeStackHeaderItemProps) => visible && canGoBack ? (
-    <IconButton name="back" label="Back" color={Colors.iconMuted} onPress={() => router.back()} />
+    <IconButton name="back" label="Back" color={Colors.text} onPress={() => router.back()} />
   ) : null;
 
   return {

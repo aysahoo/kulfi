@@ -9,6 +9,7 @@ import Animated, {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icons';
+import { GameHeader } from '@/components/game-header';
 import { IconButton } from '@/components/icons/icon-button';
 import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
@@ -105,7 +106,7 @@ function Board({ state, play, layout }: {
                 <Animated.View pointerEvents="none" style={[styles.line,
                   vertical ? { width: thickness, height: step, transform: [{ scaleY: scale }] }
                     : { width: step, height: thickness, transform: [{ scaleX: scale }] },
-                  { backgroundColor: owner || pressed ? players[owner ?? state.turn].color : '#CFDBE4' },
+                  { backgroundColor: owner || pressed ? players[owner ?? state.turn].color : Colors.line },
                   !reduced && { transitionProperty: ['transform', 'backgroundColor'],
                     transitionDuration: pressed && !owner ? 75 : 135, transitionTimingFunction: 'ease-out' },
                 ]} />
@@ -154,13 +155,11 @@ export default function DotsAndBoxes() {
 
   return (
     <SafeAreaView style={styles.page}>
+      <GameHeader title="Dots &amp; Boxes" onBack={leave}>
+        <IconButton name="restart" label="Restart match" color={Colors.accent} disabled={!match.moves.length || !!winner}
+          onPress={() => setRestart(true)} />
+      </GameHeader>
       <View style={[styles.container, { width: layout.side }]}>
-        <View style={styles.header}>
-          <IconButton name="back" label="Back" color={Colors.text} onPress={leave} />
-          <ThemedText type="pageTitle" accessibilityRole="header" style={styles.center}>Dots &amp; Boxes</ThemedText>
-          <IconButton name="restart" label="Restart match" color={Colors.accent} disabled={!match.moves.length || !!winner}
-            onPress={() => setRestart(true)} />
-        </View>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={[styles.scores, aligned]}>
             <Score id={1} value={scores[1]} active={activePlayer === 1} />
@@ -207,8 +206,7 @@ export default function DotsAndBoxes() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.background },
-  container: { flex: 1, alignSelf: 'center', paddingVertical: gutter, gap: gutter },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
+  container: { flex: 1, alignSelf: 'center', paddingBottom: gutter, paddingTop: 8 },
   center: { textAlign: 'center', flexShrink: 1 },
   content: { flexGrow: 1, gap: gutter - overhang },
   playArea: { flexGrow: 1, justifyContent: 'center' },
@@ -222,6 +220,6 @@ const styles = StyleSheet.create({
   box: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   dot: { position: 'absolute', backgroundColor: Colors.text },
   footer: { minHeight: 56, justifyContent: 'center', gap: 10 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#13232E88', padding: gutter },
+  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.scrim, padding: gutter },
   dialog: { width: '100%', maxWidth: 400, padding: gutter, gap: 16, backgroundColor: Colors.background, borderRadius: 24 },
 });

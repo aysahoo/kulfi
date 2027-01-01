@@ -3,8 +3,8 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, iconTokens, type IconName } from '@/components/icons';
-import { IconButton } from '@/components/icons/icon-button';
 import { iconShapes } from '@/components/icons/shapes';
+import { SettingsSheetHeader } from '@/components/settings-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { SheetColors, Spacing } from '@/constants/theme';
 
@@ -23,8 +23,7 @@ export default function IconGalleryScreen() {
       onAccessibilityEscape={closeGallery}
       style={styles.screen}>
       <View style={styles.header}>
-        <ThemedText accessibilityRole="header" type="button" style={styles.title}>Icon gallery</ThemedText>
-        <IconButton name="close" color={SheetColors.text} label="Close icon gallery" onPress={closeGallery} />
+        <SettingsSheetHeader title="Icon gallery" closeLabel="Close icon gallery" onClose={closeGallery} />
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <ThemedText type="small" style={styles.caption}>Outline and filled at 16, 24, and 28 pt</ThemedText>
@@ -50,13 +49,9 @@ export default function IconGalleryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: SheetColors.background, paddingTop: Platform.OS === 'ios' ? Spacing.four : 0 },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingLeft: Spacing.four, paddingRight: Spacing.two, gap: Spacing.two,
-  },
-  title: { flexShrink: 1, color: SheetColors.text, fontWeight: '900', fontSize: 25, lineHeight: 32 },
+  header: { paddingHorizontal: 20 },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, paddingBottom: Spacing.four, gap: Spacing.three },
+  content: { paddingHorizontal: 20, paddingVertical: Spacing.two, paddingBottom: Spacing.four, gap: Spacing.three },
   label: { color: SheetColors.text },
   caption: { color: SheetColors.textSecondary },
   row: { gap: Spacing.one },

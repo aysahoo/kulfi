@@ -7,9 +7,9 @@ import { ThemedText, useRoundedFont } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
 import { appIcons, getAppIconImage, type IconName } from '@/lib/app-icons';
 
-const previewMaxWidth = 600;
+const previewMaxWidth = 560;
 const previewGap = Spacing.three;
-const previewPadding = Spacing.four;
+const previewPadding = 20;
 const sections = ['Artwork', 'Animations'] as const;
 
 export default function SplashLabScreen() {
@@ -52,8 +52,8 @@ export default function SplashLabScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: section === name }}
             onPress={() => setSection(name)}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed, section === name && styles.activeSection]}>
-            <ThemedText type="smallBold" themeColor={section === name ? 'onButton' : 'text'}>{name}</ThemedText>
+            style={({ pressed }) => [styles.button, pressed && styles.pressed, section === name && styles.selected]}>
+            <ThemedText type="smallBold" themeColor={section === name ? 'accent' : 'text'}>{name}</ThemedText>
           </Pressable>
         ))}
       </View>
@@ -93,7 +93,7 @@ export default function SplashLabScreen() {
                 style={[styles.input, inputFont]}
                 value={background}
               />
-              {!validBackground && <ThemedText type="small">Use a color like #141516.</ThemedText>}
+              {!validBackground && <ThemedText type="small" themeColor="error">Use a color like #141516.</ThemedText>}
             </View>
             <View style={styles.column}>
               <ThemedText type="smallBold">Icon size (pt)</ThemedText>
@@ -105,7 +105,7 @@ export default function SplashLabScreen() {
                 style={[styles.input, inputFont]}
                 value={size}
               />
-              {!validSize && <ThemedText type="small">Enter 24–240.</ThemedText>}
+              {!validSize && <ThemedText type="small" themeColor="error">Enter 24–240.</ThemedText>}
             </View>
           </View>
           <View style={styles.column}>
@@ -153,7 +153,6 @@ const styles = StyleSheet.create({
   },
   pressed: { transform: [{ translateY: 2 }] },
   selected: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
-  activeSection: { backgroundColor: Colors.button, borderColor: Colors.buttonEdge },
   input: {
     minHeight: 44,
     paddingHorizontal: Spacing.three,
