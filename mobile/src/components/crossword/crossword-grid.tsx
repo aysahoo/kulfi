@@ -3,7 +3,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { LetterTile } from '@/components/letter-tile';
 import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 import { type Board, type Game, size } from '@/lib/crossword/engine';
 
 type Props = {
@@ -14,15 +14,18 @@ type Props = {
   select: (cell: number) => void;
 };
 
-const tiles = {
-  empty: { face: Colors.background, edge: Colors.border, ink: Colors.text, outlined: true },
-  selected: { face: Colors.backgroundSelected, edge: Colors.selectionEdge, ink: Colors.text, outlined: true },
-  active: { face: Colors.accent, edge: Colors.text, ink: Colors.onButton },
-  correct: { face: Colors.successTile, edge: Colors.successEdge, ink: Colors.success },
-  wrong: { face: Colors.errorTint, edge: Colors.errorBorder, ink: Colors.error },
-};
+const useTiles = themed(colors => ({
+  empty: { face: colors.background, edge: colors.border, ink: colors.text, outlined: true },
+  selected: { face: colors.backgroundSelected, edge: colors.selectionEdge, ink: colors.text, outlined: true },
+  active: { face: colors.activeBlue, edge: colors.activeEdge, ink: colors.onButton },
+  correct: { face: colors.successTile, edge: colors.successEdge, ink: colors.success },
+  wrong: { face: colors.errorTint, edge: colors.errorBorder, ink: colors.error },
+}));
 
 export function CrosswordGrid({ board, game, locked, width, select }: Props) {
+  const colors = useTheme();
+  const tiles = useTiles();
+  const styles = useStyles();
   const reduced = useReducedMotion();
   const { cells } = board.words[game.word];
   const gap = width < 300 ? 5 : 8;
@@ -61,7 +64,7 @@ export function CrosswordGrid({ board, game, locked, width, select }: Props) {
                     <LetterTile side={side} letter={letter} {...tile} numberedGrid duration={reduced ? 0 : 105} />
                     {number !== undefined && (
                       <ThemedText maxFontSizeMultiplier={1.1} style={[styles.number, numberInset, {
-                        color: tile === tiles.active || tile === tiles.correct ? tile.ink : Colors.textSecondary,
+                        color: tile === tiles.active || tile === tiles.correct ? tile.ink : colors.textSecondary,
                       }]}>{number}</ThemedText>
                     )}
                   </Animated.View>
@@ -75,7 +78,7 @@ export function CrosswordGrid({ board, game, locked, width, select }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  block: { backgroundColor: Colors.border },
+const useStyles = themed(colors => StyleSheet.create({
+  block: { backgroundColor: colors.border },
   number: { position: 'absolute', fontSize: 10, lineHeight: 12, fontWeight: '900', fontVariant: ['tabular-nums'] },
-});
+}));

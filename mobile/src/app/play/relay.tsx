@@ -10,8 +10,8 @@ import { GameHeader } from '@/components/game-header';
 import { LetterTile } from '@/components/letter-tile';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
-import { clues } from '@/constants/relay';
-import { Colors } from '@/constants/theme';
+import { useClues } from '@/constants/relay';
+import { themed, useTheme } from '@/hooks/use-theme';
 import { usePuzzleDay } from '@/hooks/use-crossword';
 import { dailyIndex } from '@/lib/crossword/daily';
 import { gameStorage } from '@/lib/game-storage';
@@ -31,6 +31,9 @@ export default function WordRelay() {
 }
 
 function DailyRelay({ date }: { date: string }) {
+  const colors = useTheme();
+  const styles = useStyles();
+  const clues = useClues();
   const reduced = useReducedMotion();
   const [game, setGame] = useState(() => restoreRelay(date, dailyIndex(date, words.length), storage.load()));
   const [message, setMessage] = useState('');
@@ -99,12 +102,12 @@ function DailyRelay({ date }: { date: string }) {
                   {Array.from({ length: 5 }, (_, i) => {
                     const clue = rows[row] && clues[rows[row][i]];
                     const cursor = current && i === draft.length;
-                    const edge = clue?.edge ?? (cursor ? Colors.sky : current && word[i] ? Colors.selectionEdge : Colors.border);
-                    const face = clue?.tile ?? (!current ? Colors.backgroundElement :
-                      word[i] || cursor ? Colors.backgroundSelected : Colors.background);
+                    const edge = clue?.edge ?? (cursor ? colors.sky : current && word[i] ? colors.selectionEdge : colors.border);
+                    const face = clue?.tile ?? (!current ? colors.backgroundElement :
+                      word[i] || cursor ? colors.backgroundSelected : colors.background);
                     return (
                       <LetterTile key={i} side={side} letter={word[i]} face={face} edge={edge}
-                        ink={clue?.ink ?? Colors.text} outlined={current} duration={reduced ? 0 : clue ? 145 : 80}>
+                        ink={clue?.ink ?? colors.text} outlined={current} duration={reduced ? 0 : clue ? 145 : 80}>
                         {cursor && <View style={styles.caret} />}
                       </LetterTile>
                     );
@@ -122,7 +125,7 @@ function DailyRelay({ date }: { date: string }) {
                 ) : (
                   <>
                     <ThemedText type="smallBold" themeColor="textSecondary" style={styles.center}>Today’s word</ThemedText>
-                    <ThemedText type="subtitle" themeColor="button" style={styles.answer}
+                    <ThemedText type="subtitle" themeColor="berryText" style={styles.answer}
                       adjustsFontSizeToFit numberOfLines={1}>{answer}</ThemedText>
                   </>
                 )}
@@ -132,14 +135,12 @@ function DailyRelay({ date }: { date: string }) {
             </Animated.View>
           ) : (
             <View style={[styles.controls, compact && styles.tightControls]}>
-              <View style={styles.keyboard}>
-                <CrosswordKeyboard hints={hints} act={action => {
-                  if (action.type !== 'erase' && action.type !== 'type') return;
-                  setMessage('');
-                  commit({ ...game, draft: action.type === 'type'
-                    ? (draft + action.letter).slice(0, 5) : draft.slice(0, -1) });
-                }} />
-              </View>
+              <CrosswordKeyboard hints={hints} act={action => {
+                if (action.type !== 'erase' && action.type !== 'type') return;
+                setMessage('');
+                commit({ ...game, draft: action.type === 'type'
+                  ? (draft + action.letter).slice(0, 5) : draft.slice(0, -1) });
+              }} />
               <RaisedButton label="Check word" disabled={draft.length !== 5} onPress={check} />
             </View>
           )}
@@ -149,8 +150,8 @@ function DailyRelay({ date }: { date: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Colors.background },
+const useStyles = themed(colors => StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 520 },
   center: { textAlign: 'center' },
   content: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingTop: 4, paddingBottom: 12 },
@@ -159,10 +160,9 @@ const styles = StyleSheet.create({
   playArea: { flexGrow: 1, justifyContent: 'center' },
   board: { alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
-  caret: { position: 'absolute', width: '40%', height: 3, bottom: '20%', borderRadius: 2, backgroundColor: Colors.accent },
+  caret: { position: 'absolute', width: '40%', height: 3, bottom: '20%', borderRadius: 2, backgroundColor: colors.accent },
   controls: { gap: 8, paddingHorizontal: 12 },
-  keyboard: { backgroundColor: Colors.backgroundElement, marginHorizontal: -12 },
   summary: { paddingHorizontal: 20, gap: 16 },
   result: { gap: 4 },
   answer: { textAlign: 'center', fontSize: 36, lineHeight: 44, letterSpacing: 3 },
-});
+}));

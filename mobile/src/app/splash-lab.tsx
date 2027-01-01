@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View
 import { SplashAnimationComparison } from '@/components/splash-animation-preview';
 import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
 import { ThemedText, useRoundedFont } from '@/components/themed-text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { themed, useAppearanceScheme } from '@/hooks/use-theme';
 import { appIcons, getAppIconImage, type IconName } from '@/lib/app-icons';
 
 const previewMaxWidth = 560;
@@ -13,6 +14,8 @@ const previewPadding = 20;
 const sections = ['Artwork', 'Animations'] as const;
 
 export default function SplashLabScreen() {
+  const keyboardAppearance = useAppearanceScheme();
+  const styles = useStyles();
   const inputFont = useRoundedFont(700);
   const { width } = useWindowDimensions();
   const [section, setSection] = useState<(typeof sections)[number]>('Artwork');
@@ -84,7 +87,7 @@ export default function SplashLabScreen() {
           <View style={styles.comparison}>
             <View style={styles.column}>
               <ThemedText type="smallBold">Background hex</ThemedText>
-              <TextInput
+              <TextInput keyboardAppearance={keyboardAppearance}
                 accessibilityLabel="Background hex"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -97,7 +100,7 @@ export default function SplashLabScreen() {
             </View>
             <View style={styles.column}>
               <ThemedText type="smallBold">Icon size (pt)</ThemedText>
-              <TextInput
+              <TextInput keyboardAppearance={keyboardAppearance}
                 accessibilityLabel="Icon size in points"
                 keyboardType="number-pad"
                 maxLength={3}
@@ -129,8 +132,8 @@ export default function SplashLabScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const useStyles = themed(colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: {
     width: '100%',
     maxWidth: previewMaxWidth,
@@ -148,18 +151,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     justifyContent: 'center',
     borderBottomWidth: 4, borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: 16,
   },
   pressed: { transform: [{ translateY: 2 }] },
-  selected: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
+  selected: { borderColor: colors.sky, backgroundColor: colors.backgroundSelected },
   input: {
     minHeight: 44,
     paddingHorizontal: Spacing.three,
     borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: 16,
-    color: Colors.text,
+    color: colors.text,
     fontSize: 16,
   },
-});
+}));

@@ -13,12 +13,13 @@ import { IconButton } from '@/components/icons/icon-button';
 import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 import { useCrossword, usePuzzleDay } from '@/hooks/use-crossword';
 import { formatTime } from '@/lib/crossword/daily';
 import { formatEntryDate } from '@/lib/format';
 
 function WordProgress({ count, total }: { count: number; total: number }) {
+  const styles = useStyles();
   const percent = useSharedValue(count * 100 / total);
   useEffect(() => {
     percent.set(withTiming(count * 100 / total, iconTiming(320)));
@@ -43,6 +44,8 @@ export default function Crossword() {
 }
 
 function DailyCrossword({ date, running }: { date: string; running: boolean }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const { board, game, puzzle, act, locked, solved, complete, seconds, streak, temporary } = useCrossword(date, running);
   const [hintsOpen, setHintsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -68,7 +71,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
         <GameHeader title="Mini Crossword" onBack={exitGame}>
           {!complete && (
             <RaisedButton compact secondary label="Hints and puzzle details" onPress={() => setHintsOpen(true)}>
-              <Icon name="info" color={Colors.accent} />
+              <Icon name="info" color={colors.accent} />
             </RaisedButton>
           )}
         </GameHeader>
@@ -97,18 +100,18 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
               <View style={styles.board}>
                 <CrosswordGrid board={board} game={game} locked={locked} width={boardWidth} select={cell => act({ type: 'select', cell })} />
               </View>
-              <View>
+              <View style={[styles.controls, { paddingBottom: Math.max(0, 8 - insets.bottom) }]}>
                 <View style={[styles.clue, compact && styles.compactClue, !!feedback && (mistakes ? styles.retry : styles.correct)]}>
-                  <IconButton name="back" label="Previous clue" color={Colors.text} onPress={() => act({ type: 'move', delta: -1 })} />
+                  <IconButton name="back" label="Previous clue" color={colors.text} onPress={() => act({ type: 'move', delta: -1 })} />
                   <View style={styles.flex} accessibilityLiveRegion="polite">
-                    <ThemedText type="smallBold" style={[styles.center, styles.blue, !!feedback && { color: mistakes ? Colors.error : Colors.success }]}>
+                    <ThemedText type="smallBold" style={[styles.center, styles.blue, !!feedback && { color: mistakes ? colors.error : colors.success }]}>
                       {entry.number} {entry.direction}{feedback ? ` · ${feedback}` : ''}
                     </ThemedText>
                     <ThemedText type="button" style={styles.center}>{entry.clue}</ThemedText>
                   </View>
-                  <IconButton name="chevron" label="Next clue" color={Colors.text} onPress={() => act({ type: 'move', delta: 1 })} />
+                  <IconButton name="chevron" label="Next clue" color={colors.text} onPress={() => act({ type: 'move', delta: 1 })} />
                 </View>
-                <View style={styles.keys}><CrosswordKeyboard act={act} /></View>
+                <CrosswordKeyboard act={act} />
               </View>
             </>
           )}
@@ -120,7 +123,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
             <View style={styles.sheetHeader}>
               <ThemedText type="pageTitle" accessibilityRole="header" style={styles.flex}>Hints used · {game.hints}</ThemedText>
-              <IconButton name="close" label="Close" color={Colors.text} onPress={() => setHintsOpen(false)} />
+              <IconButton name="close" label="Close" color={colors.text} onPress={() => setHintsOpen(false)} />
             </View>
             <ThemedText type="small" themeColor="textSecondary">{puzzle.theme} · {formatEntryDate(date, 'short')}</ThemedText>
             <RaisedButton secondary label="Check word" disabled={!canCheck} onPress={() => hint('check')} />
@@ -132,28 +135,28 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Colors.background },
+const useStyles = themed(colors => StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
   container: { width: '100%', maxWidth: 520, alignSelf: 'center', flex: 1 },
   flex: { flex: 1 },
   center: { textAlign: 'center', flexShrink: 1 },
-  blue: { color: Colors.accent },
-  retry: { backgroundColor: Colors.errorTint },
-  correct: { backgroundColor: Colors.successTint },
-  track: { height: 16, backgroundColor: Colors.border, borderRadius: 8 },
-  fill: { height: '100%', backgroundColor: Colors.primary, borderRadius: 8, overflow: 'hidden' },
+  blue: { color: colors.accent },
+  retry: { backgroundColor: colors.errorTint },
+  correct: { backgroundColor: colors.successTint },
+  track: { height: 16, backgroundColor: colors.border, borderRadius: 8 },
+  fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 8, overflow: 'hidden' },
   glint: { marginHorizontal: 8, marginTop: 4, borderRadius: 2, height: 4, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: 8 },
   compactContent: { gap: 4 },
-  compactClue: { paddingVertical: 2, minHeight: 60 },
+  compactClue: { paddingVertical: 2, minHeight: 52 },
   board: { flexGrow: 1, justifyContent: 'center' },
   status: { gap: 8, marginHorizontal: 20, marginTop: 12, marginBottom: 8 },
   meta: { gap: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   clock: { flex: 1, minWidth: 44, fontVariant: ['tabular-nums'] },
   count: { flex: 1, minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  clue: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 6, borderRadius: 16 },
-  keys: { backgroundColor: Colors.backgroundElement },
-  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: Colors.scrim },
-  sheet: { alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: Colors.background, padding: 20, gap: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  clue: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 18 },
+  controls: { paddingHorizontal: 12, gap: 8 },
+  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
+  sheet: { alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: colors.background, padding: 20, gap: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

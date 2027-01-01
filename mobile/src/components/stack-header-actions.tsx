@@ -3,15 +3,14 @@ import type { ReactElement } from 'react';
 import { Platform } from 'react-native';
 
 import { IconButton } from '@/components/icons/icon-button';
-import { Colors } from '@/constants/theme';
 
 function plainItems(element: ReactElement | null) {
   return element ? [{ type: 'custom' as const, element, hidesSharedBackground: true }] : [];
 }
 
-export function stackBackAction(visible = true) {
+export function stackBackAction(color: string, visible = true) {
   const render = ({ canGoBack }: NativeStackHeaderItemProps) => visible && canGoBack ? (
-    <IconButton name="back" label="Back" color={Colors.text} onPress={() => router.back()} />
+    <IconButton name="back" label="Back" color={color} onPress={() => router.back()} />
   ) : null;
 
   return {

@@ -23,7 +23,7 @@ Paths below are relative to `mobile/src/`. Use existing shared components first.
 
 | Area | Start here |
 | --- | --- |
-| Color, spacing, font fallback | `constants/theme.ts`, `hooks/use-theme.ts` |
+| Color, spacing, font fallback | `constants/theme.ts`, `constants/palette.ts`, `hooks/use-theme.ts` |
 | Fonts and text | `app/_layout.tsx`, `components/themed-text.tsx` |
 | Controls | `components/raised-button.tsx`, `components/icons/icon-button.tsx` |
 | Icons and animation | `components/icons/shapes.ts`, `components/icons/icon-tokens.ts`, `components/icons/motion.ts` |
@@ -52,7 +52,7 @@ Use semantic keys from `Colors` and `SheetColors`. Avoid duplicating hex values 
 | Dark sheet surfaces | background #13232E · backgroundElement #203541 · backgroundSelected #164960 |
 | Dark sheet foreground | text #F3F9FF · textSecondary #B6CBD8 · accent #71D5FF |
 
-Keep the main app light and the existing dark settings sheets dark. Use bright raspberry for progress bars, deep raspberry with white lettering for primary buttons, soft pink for shared moments and violet for secondary accents. Keep blue for selections and focus. Keep green for correct answers and solved tiles. Reserve bright colors for meaningful states. Communicate state with text, shape or an icon as well as color.
+Follow the system appearance by default and save System, Light or Dark in Profile. Use `useTheme` and `themed` styles for screens and controls. Keep posters and launch artwork fixed and existing dark settings sheets dark. The table lists light defaults. Dark mode uses the sheet palette, berry and blue tints, and lighter feedback text. Use `berryText` for raspberry lettering, `selectedText` on blue tints, `activeBlue` for blue fills with white text, and `boardFace` for Four in a Row. Use bright raspberry for progress bars, deep raspberry with white lettering for primary buttons, soft pink for shared moments and violet for secondary accents. Keep blue for selections and focus. Keep green for correct answers and solved tiles. Reserve bright colors for meaningful states. Communicate state with text, shape or an icon as well as color.
 
 ## Typography and layout
 
@@ -87,7 +87,7 @@ Use GameHeader for all games. Keep the 21/27 title centered in a 48 pt minimum r
 Use one status row for elapsed time, current turn and solved fraction. Keep the date, theme and hint actions inside the help sheet. Center the square grid and show only the clue number, direction, clue and necessary feedback above the keyboard. Omit letter counts, decorative markers and instructional copy. Preserve crossing selection, clue switching, partner handoff, hints, daily rollover, persistence and streak logic.
 
 - Use the shared LetterTile with Word Relay for rounded faces, curved lower edges and full-width centered letters. Highlight the current word in pale blue and active square in deep blue. Anchor clue numbers to the square so borders never shift them. Keep solved cells green. Use a pale red face, red letter and curved red base for checked mistakes, with a neutral clue number and no red outline. Retain accessible row, column, letter and status descriptions.
-- Keep the raised keyboard compact and responsive. Show immediate key feedback. Use the clue panel for concise corrections. Keep previous and next clue controls accessible.
+- Keep the shared raised keyboard compact with 12 pt side margins and rounded corners. Align the clue panel to the keyboard and leave 8 pt between them. Show immediate key feedback. Use the clue panel for concise corrections. Keep previous and next clue controls accessible.
 - Center the 21/27 Mini Crossword title between Back and the matching raised blue info control for hints and puzzle details. Leave at least 8 pt on either side of the title and 12 pt before the status row. Use 24 pt icons with at least 44 pt targets, a 16 pt turn label and 14 pt tabular numbers. Keep the rounded 16 pt progress bar below the status row. Use a raspberry fill with a small highlight, numeric count and accessible value. Animate real progress only.
 - Keep Check word secondary and disabled when unavailable. Reveal a letter is the primary hint action. Preserve dismissal and the hint count.
 - Celebrate completion with a deep raspberry heading, Kulfi’s paired hearts, streak, time, words, hints, shared prompt and a single Back to games action. Keep the result readable with reduced motion.
@@ -98,7 +98,7 @@ Keep Word Relay beside Crossword in the two-column library with its purple poste
 
 ## Dots & Boxes
 
-Use a warm orange poster with two joined boxes, a heart and a star. Keep the two-player, same-device match independent of daily puzzles. Give each available line a distinct tap target. Show ownership with raspberry hearts and blue stars. Keep the score badges and current turn in one row above the board. Show the short rule only before the first move. Closing one or two boxes keeps the turn. Preserve local resume, confirmation before restarting and alternate starters on rematch.
+Use a warm orange poster with two joined boxes, a heart and a star. Keep the two-player, same-device match independent of daily puzzles. Give each available line a distinct tap target. Use pale rounded spaces, then show ownership with raspberry hearts and blue stars on matching tints. Group the score badges and turn label in one row directly above the board. Fill the active score badge and keep Restart in a compact raised control. Celebrate new wins with a single small burst over the winning boxes, skipping saved wins and Reduce Motion. Show the short rule only before the first move. Closing one or two boxes keeps the turn. Preserve local resume, confirmation before restarting and alternate starters on rematch.
 
 ## Four in a Row
 

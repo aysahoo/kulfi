@@ -24,7 +24,8 @@ import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
 import { tabStyles } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
 import { games } from '@/constants/games';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 
 const animations = ['Color Wash', 'Soft Bloom'] as const;
 const logoShine = 'Logo Shine';
@@ -50,6 +51,8 @@ const logoSparks: readonly Spark[] = [
 ];
 
 export function SplashAnimationComparison({ iconScale }: { iconScale: number }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const [replay, setReplay] = useState(0);
   const [washReady, setWashReady] = useState(false);
   const [bloomReady, setBloomReady] = useState(false);
@@ -78,7 +81,7 @@ export function SplashAnimationComparison({ iconScale }: { iconScale: number }) 
           accessibilityLabel={`Play ${animation} full-screen`}
           onPress={() => setFullScreen(animation)}
           style={[styles.button, styles.blackButton]}>
-          <ThemedText type="smallBold" style={{ color: Colors.background }}>{animation} · Full-screen</ThemedText>
+          <ThemedText type="smallBold" style={{ color: colors.onButton }}>{animation} · Full-screen</ThemedText>
         </Pressable>
       ))}
       <View style={styles.row}>
@@ -192,6 +195,8 @@ function SplashAnimationPreview({
   onReady: (ready: boolean) => void;
   fullScreen?: boolean;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [imageReady, setImageReady] = useState(false);
   const hasEntrance = animation === logoShine && !reduceMotion;
@@ -254,7 +259,7 @@ function SplashAnimationPreview({
               transform: [{ scale: width / 390 }] }]}>
             <View style={tabStyles.actions}>
               <ThemedText style={tabStyles.title}>Games</ThemedText>
-              <View style={styles.search}><Icon name="search" color={Colors.accent} /></View>
+              <View style={styles.search}><Icon name="search" color={colors.accent} /></View>
             </View>
             <View style={[tabStyles.results, tabStyles.grid]}>
               {games.map(game => (
@@ -356,15 +361,15 @@ function SplashColor({ animation }: { animation: ColorAnimation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   section: { gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.three },
   column: { flex: 1, gap: Spacing.two },
   phone: { aspectRatio: 390 / 844, borderRadius: 20, overflow: 'hidden' },
-  screen: { flex: 1, backgroundColor: Colors.background, overflow: 'hidden' },
+  screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   black: { backgroundColor: defaultSplash.backgroundColor },
   search: {
-    width: 46, height: 48, borderWidth: 2, borderBottomWidth: 6, borderColor: Colors.border,
+    width: 46, height: 48, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border,
     borderRadius: 16, alignItems: 'center', justifyContent: 'center',
   },
   overlay: { ...StyleSheet.absoluteFill },
@@ -374,12 +379,12 @@ const styles = StyleSheet.create({
   wash: { left: '-55%', right: '-55%' },
   button: {
     minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.three,
-    borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
+    borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.border,
   },
-  modalButton: { backgroundColor: Colors.background },
+  modalButton: { backgroundColor: colors.background },
   blackButton: { backgroundColor: '#000000', borderColor: '#333333' },
   modalActions: {
     flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end',
     gap: Spacing.two, paddingBottom: Spacing.four,
   },
-});
+}));

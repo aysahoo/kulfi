@@ -7,7 +7,8 @@ import { contentIn, fadeIn, headingIn } from '@/components/onboarding-motion';
 
 import { IconButton } from '@/components/icons/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 
 const setupSteps = [1, 2, 3, 4] as const;
 
@@ -25,6 +26,8 @@ export function OnboardingLayout({
   children?: ReactNode;
   actions: ReactNode;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const reduced = useReducedMotion();
   return (
     <SafeAreaView style={styles.screen}>
@@ -33,7 +36,7 @@ export function OnboardingLayout({
           <IconButton
             name={close ? 'close' : 'back'}
             label={close ? 'Close setup' : 'Back'}
-            color={Colors.iconMuted}
+            color={colors.iconMuted}
             onPress={onBack}
             disabled={backDisabled}
           />
@@ -43,7 +46,7 @@ export function OnboardingLayout({
             <IconButton
               name="help"
               label="Help with this step"
-              color={Colors.iconMuted}
+              color={colors.iconMuted}
               onPress={() => {
                 if (Platform.OS === 'web') window.alert(help);
                 else Alert.alert(title, help);
@@ -90,6 +93,8 @@ export function OnboardingButton({ label, onPress, disabled, busy, secondary = f
   busy?: boolean;
   secondary?: boolean;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const reduced = useReducedMotion();
   return (
     <Pressable
@@ -116,7 +121,7 @@ export function OnboardingButton({ label, onPress, disabled, busy, secondary = f
           </Animated.View>
           {busy && (
             <Animated.View entering={fadeIn} style={styles.spinner}>
-              <ActivityIndicator color={Colors.textSecondary} />
+              <ActivityIndicator color={colors.textSecondary} />
             </Animated.View>
           )}
         </Animated.View>
@@ -125,29 +130,29 @@ export function OnboardingButton({ label, onPress, disabled, busy, secondary = f
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+const useStyles = themed(colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   header: { width: '100%', maxWidth: 460, alignSelf: 'center', height: 54, justifyContent: 'center', paddingHorizontal: Spacing.three },
   help: { position: 'absolute', right: Spacing.three },
   progressPosition: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  segment: { width: 16, height: 2.5, borderRadius: 2, backgroundColor: Colors.border },
-  currentSegment: { width: 32, backgroundColor: Colors.primary },
+  segment: { width: 16, height: 2.5, borderRadius: 2, backgroundColor: colors.border },
+  currentSegment: { width: 32, backgroundColor: colors.primary },
   content: {
     flexGrow: 1, alignSelf: 'center', width: '100%', maxWidth: 460,
     paddingHorizontal: 39, paddingTop: 34, paddingBottom: Spacing.two,
   },
   heading: { gap: 10, paddingHorizontal: Spacing.two },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
-  description: { fontSize: 16, lineHeight: 22, color: '#767676' },
+  description: { fontSize: 16, lineHeight: 22, color: colors.textSecondary },
   body: { marginTop: Spacing.three, paddingHorizontal: Spacing.two, gap: Spacing.two },
   centerBody: { flexGrow: 1, justifyContent: 'center' },
   actions: { marginTop: 'auto', paddingTop: Spacing.four, gap: Spacing.two },
   button: { minHeight: 48, borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: Colors.button },
+  primary: { backgroundColor: colors.button },
   secondary: { minHeight: 44, backgroundColor: 'transparent' },
   buttonText: { textAlign: 'center', fontWeight: '600' },
-  disabledPrimary: { backgroundColor: Colors.border },
+  disabledPrimary: { backgroundColor: colors.border },
   spinner: { position: 'absolute', right: Spacing.three },
-});
+}));

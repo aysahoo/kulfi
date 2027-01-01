@@ -9,7 +9,7 @@ import Animated, {
 import { Icon } from '@/components/icons';
 import { iconTiming } from '@/components/icons/motion';
 import { ProfileAvatar } from '@/components/profile-avatar';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 
 const hearts = ['#FF619A', '#FFB7D1', '#F74788', '#FF91B9', '#FFD0E2', '#FF76AA', '#FFA5C6'];
 const size = 112;
@@ -25,6 +25,7 @@ function OrbitHeart({ index, phase, flight }: {
   phase: SharedValue<number>;
   flight: SharedValue<number>;
 }) {
+  const styles = useStyles();
   const angle = useDerivedValue(() => {
     const turn = 2 * Math.PI * (phase.get() + (index + 0.3) / hearts.length) + 1.4 * flight.get();
     // Move through the narrow ends faster to keep the speed even along the ellipse.
@@ -64,6 +65,7 @@ function BurstHeart({ index, progress, tapSide }: {
   progress: SharedValue<number>;
   tapSide: SharedValue<number>;
 }) {
+  const styles = useStyles();
   const motion = useAnimatedStyle(() => {
     const t = progress.get();
     const side = tapSide.get();
@@ -128,6 +130,7 @@ const sparkles = [
 ];
 
 function Twinkle({ phase, index }: { phase: SharedValue<number>; index: number }) {
+  const styles = useStyles();
   const { left, top, size } = sparkles[index];
   const style = useAnimatedStyle(() => {
     const t = (phase.get() * 3 + index / sparkles.length) % 1;
@@ -148,6 +151,8 @@ export function PartnerOrbit({ photo, partnerPhoto, partnerName, complete, succe
   complete: boolean;
   succeeded: boolean;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const reduced = useReducedMotion();
   const [scale, setScale] = useState(1);
   const progress = useSharedValue(1);
@@ -241,7 +246,7 @@ export function PartnerOrbit({ photo, partnerPhoto, partnerName, complete, succe
                 <ProfileAvatar uri={partnerPhoto} partner size={size} />
               ) : (
                 <View style={styles.placeholder}>
-                  <Icon name={complete ? 'email' : 'add'} color={Colors.iconMuted} size={38} />
+                  <Icon name={complete ? 'email' : 'add'} color={colors.iconMuted} size={38} />
                 </View>
               )}
             </Pressable>
@@ -255,17 +260,17 @@ export function PartnerOrbit({ photo, partnerPhoto, partnerName, complete, succe
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   stage: { alignItems: 'center', justifyContent: 'center', flexGrow: 1, minHeight: 168, maxHeight: 252 },
   art: { position: 'absolute', width: artWidth, height: artHeight, alignItems: 'center', justifyContent: 'center' },
   pair: { zIndex: 1, flexDirection: 'row', alignItems: 'center' },
-  avatar: { padding: 4, borderRadius: size / 2 + 4, backgroundColor: '#FFFFFF' },
+  avatar: { padding: 4, borderRadius: size / 2 + 4, backgroundColor: colors.background },
   partner: { marginLeft: -overlap },
   placeholder: {
     width: size, height: size, alignItems: 'center', justifyContent: 'center',
-    borderRadius: size / 2, borderStyle: 'dashed', borderWidth: 2, borderColor: Colors.border,
+    borderRadius: size / 2, borderStyle: 'dashed', borderWidth: 2, borderColor: colors.border,
   },
   particle: { position: 'absolute' },
   foreground: { zIndex: 2 },
   front: { zIndex: 3 },
-});
+}));

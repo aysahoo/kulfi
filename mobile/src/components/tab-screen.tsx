@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icons';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   title: string;
@@ -17,6 +17,7 @@ type Props = {
 };
 
 export function TabScreen({ title, action, label, onPress, children }: Props) {
+  const colors = useTheme();
   const { height } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(scrollRef);
@@ -28,7 +29,7 @@ export function TabScreen({ title, action, label, onPress, children }: Props) {
         <View style={tabStyles.actions}>
           <ThemedText accessibilityRole="header" style={tabStyles.title}>{title}</ThemedText>
           <RaisedButton compact secondary label={label} onPress={onPress}>
-            <Icon name={action} color={Colors.accent} strokeWidth={2.4} />
+            <Icon name={action} color={colors.accent} strokeWidth={2.4} />
           </RaisedButton>
         </View>
         {children}

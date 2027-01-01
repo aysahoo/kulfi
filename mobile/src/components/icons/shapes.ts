@@ -40,10 +40,12 @@ const check = 'M4 10.5 8 14.5 16 6';
 const appIconHeart = 'M10 13.6q-.3 0-.6-.2C7.6 12.1 6 10.8 6 8.9c0-1.5 1-2.4 2.2-2.4q1.1 0 1.8.9.7-.9 1.8-.9c1.2 0 2.2.9 2.2 2.4 0 1.9-1.6 3.2-3.4 4.5q-.3.2-.6.2Z';
 const smallCheckCutout = 'M5.6 10.9a1 1 0 0 1 1.4-1.4l1.8 1.8 4.2-4.4a1 1 0 1 1 1.4 1.4l-4.9 5.2a1 1 0 0 1-1.4 0Z';
 
+const profileHead = circle(10, 7.6, 2.1);
 const profile: Shape = {
-  outline: circle(10, 10, 7) + circle(10, 8, 2) + 'M5.2 15.1q.8-3.2 4.8-3.2t4.8 3.2',
-  filled: circle(10, 10, 8) + circle(10, 7.5, 2.1)
-    + 'M5.8 14.4c0-1.9 2-3.2 4.2-3.2s4.2 1.3 4.2 3.2c0 .6-.5.9-1.1.9H6.9c-.6 0-1.1-.3-1.1-.9Z',
+  outline: circle(10, 10, 7) + 'M5.2 15.1C6 13.3 7.8 12.4 10 12.4S14 13.3 14.8 15.1',
+  dots: profileHead,
+  filled: circle(10, 10, 8) + profileHead
+    + 'M5.8 14.2C6.3 12.4 8 11.4 10 11.4S13.7 12.4 14.2 14.2A6 6 0 0 1 5.8 14.2Z',
 };
 const photo: Shape = {
   outline: box(3, 3.5, 14, 13, outerRadius) + 'M3.4 13.5l3.5-3.4q.7-.7 1.4 0l2.8 2.8 2.4-2.1q.6-.6 1.2 0l2.3 2.3',

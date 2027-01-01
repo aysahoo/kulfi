@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icons';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 
 export const profileAvatarSize = 104;
 
@@ -11,6 +11,8 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
   size?: number;
   partner?: boolean;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   return (
     <View
       pointerEvents="none"
@@ -20,7 +22,7 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: partner ? Colors.secondary : Colors.primary,
+        backgroundColor: partner ? colors.secondary : colors.primary,
       }]}>
       <Icon name="avatarSpark" variant="filled" color="#FFFFFF" size={Math.round(size * 0.58)} />
       {!!uri && (
@@ -30,6 +32,6 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
   );
 }
 
-const styles = StyleSheet.create({
-  avatar: { borderWidth: 3, borderColor: Colors.background, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-});
+const useStyles = themed(colors => StyleSheet.create({
+  avatar: { borderWidth: 3, borderColor: colors.background, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+}));

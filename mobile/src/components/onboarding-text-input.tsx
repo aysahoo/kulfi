@@ -2,14 +2,15 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
 import { Fonts, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme, useAppearanceScheme } from '@/hooks/use-theme';
 
 export function OnboardingTextInput({ style, ...props }: ComponentProps<typeof TextInput>) {
+  const keyboardAppearance = useAppearanceScheme();
   const theme = useTheme();
 
   return (
-    <TextInput
-      placeholderTextColor="#8B8B8B"
+    <TextInput keyboardAppearance={keyboardAppearance}
+      placeholderTextColor={theme.textSecondary}
       {...props}
       style={[styles.input, { color: theme.text }, style]}
     />

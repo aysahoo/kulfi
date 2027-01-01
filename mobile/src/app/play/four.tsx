@@ -15,21 +15,22 @@ import { iconShapes } from '@/components/icons/shapes';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { WinConfetti } from '@/components/win-confetti';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 import { columns, drop, newMatch, position, rematch, restoreMatch, rows, type Match, type Player } from '@/lib/four';
 import { dropMotion, nextRelease } from '@/lib/four-motion';
 import { gameStorage } from '@/lib/game-storage';
 
 const storage = gameStorage<Match>('kulfi-four-v1');
-const players = {
-  1: { icon: 'heart', color: Colors.primary, ink: Colors.onSecondaryButton },
-  2: { icon: 'star', color: Colors.sky, ink: Colors.accent },
-} as const;
+const usePlayers = themed(colors => ({
+  1: { icon: 'heart', color: colors.primary, ink: colors.onSecondaryButton },
+  2: { icon: 'star', color: colors.sky, ink: colors.accent },
+} as const));
 const pieceGap = 8;
 const topDown = Array.from({ length: rows }, (_, i) => rows - i - 1);
 
 // The board face sits above every moving piece. Only the circular openings show through.
 function BoardFace({ side, padding }: { side: number; padding: number }) {
+  const colors = useTheme();
   const radius = (side - pieceGap) / 2;
   const width = columns * side;
   const height = rows * side;
@@ -46,7 +47,7 @@ function BoardFace({ side, padding }: { side: number; padding: number }) {
   return (
     <Svg width={width} height={height} pointerEvents="none" aria-hidden
       style={{ position: 'absolute', top: padding, left: padding }}>
-      <Path d={face} fill={Colors.text} fillRule="evenodd" />
+      <Path d={face} fill={colors.boardFace} fillRule="evenodd" />
     </Svg>
   );
 }
@@ -54,6 +55,9 @@ function BoardFace({ side, padding }: { side: number; padding: number }) {
 function WinningLine({ side, padding, player, winning, last, animate }: {
   side: number; padding: number; player: Player; winning: Set<number>; last: number; animate: boolean;
 }) {
+  const colors = useTheme();
+  const players = usePlayers();
+  const styles = useStyles();
   const { icon, color } = players[player];
   const size = side - pieceGap;
   const symbol = size * 0.65;
@@ -65,13 +69,13 @@ function WinningLine({ side, padding, player, winning, last, animate }: {
   return (
     <Animated.View pointerEvents="none" style={styles.result} entering={animate ? FadeIn.duration(180) : undefined}>
       <Svg width={columns * side} height={rows * side} aria-hidden>
-        <Rect width="100%" height="100%" fill={Colors.text} opacity={0.52} />
+        <Rect width="100%" height="100%" fill={colors.boardFace} opacity={0.52} />
         {cells.map(index => index !== last && (
           <Line key={index} x1={x(last)} y1={y(last)} x2={x(index)} y2={y(index)}
             stroke={color} strokeWidth={size} strokeLinecap="round" />
         ))}
         {cells.map(index => (
-          <Path key={index} d={iconShapes[icon].filled} fill={Colors.onButton}
+          <Path key={index} d={iconShapes[icon].filled} fill={colors.onButton}
             transform={`translate(${x(index) - symbol / 2} ${y(index) - symbol / 2}) scale(${symbol / 20})`} />
         ))}
       </Svg>
@@ -83,10 +87,13 @@ function WinningLine({ side, padding, player, winning, last, animate }: {
 }
 
 function Piece({ player, size }: { player: Player; size: number }) {
+  const colors = useTheme();
+  const players = usePlayers();
+  const styles = useStyles();
   const { color, icon } = players[player];
   return (
     <View style={[styles.piece, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
-      <Icon name={icon} variant="filled" color={Colors.onButton} size={size * 0.65} />
+      <Icon name={icon} variant="filled" color={colors.onButton} size={size * 0.65} />
     </View>
   );
 }
@@ -137,6 +144,9 @@ function leave() {
 }
 
 export default function FourInARow() {
+  const colors = useTheme();
+  const players = usePlayers();
+  const styles = useStyles();
   const [{ match, motion }, setGame] = useState<{ match: Match; motion?: Drop }>(() => ({
     match: restoreMatch(storage.load()),
   }));
@@ -191,7 +201,7 @@ export default function FourInARow() {
     <SafeAreaView style={styles.page}>
       <GameHeader title="Four in a Row" onBack={leave}>
         <RaisedButton compact secondary label="Restart match" disabled={!canRestart} onPress={() => setRestart(true)}>
-          <Icon name="restart" color={canRestart ? Colors.accent : Colors.iconMuted} />
+          <Icon name="restart" color={canRestart ? colors.accent : colors.iconMuted} />
         </RaisedButton>
       </GameHeader>
       <ScrollView contentContainerStyle={styles.content}>
@@ -266,20 +276,20 @@ export default function FourInARow() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Colors.background },
+const useStyles = themed(colors => StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 20, gap: 16 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, paddingHorizontal: 20 },
   label: { flexShrink: 1, textAlign: 'center', fontWeight: '900' },
   playArea: { flexGrow: 1, justifyContent: 'center' },
-  board: { flexDirection: 'row', backgroundColor: Colors.text, borderRadius: 22, overflow: 'hidden' },
+  board: { flexDirection: 'row', backgroundColor: colors.boardFace, borderRadius: 22, overflow: 'hidden' },
   result: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
   cell: { alignItems: 'center', justifyContent: 'center' },
-  socket: { position: 'absolute', backgroundColor: Colors.backgroundElement, borderTopWidth: 4, borderColor: Colors.line },
+  socket: { position: 'absolute', backgroundColor: colors.backgroundElement, borderTopWidth: 4, borderColor: colors.line },
   piece: { alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
   footer: { width: '100%', maxWidth: 520, paddingHorizontal: 20, minHeight: 56, justifyContent: 'center', gap: 8 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.scrim, padding: 20 },
-  dialog: { flexGrow: 0, width: '100%', maxWidth: 400, backgroundColor: Colors.background, borderRadius: 24 },
+  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.scrim, padding: 20 },
+  dialog: { flexGrow: 0, width: '100%', maxWidth: 400, backgroundColor: colors.background, borderRadius: 24 },
   dialogBody: { padding: 20, gap: 16 },
-});
+}));

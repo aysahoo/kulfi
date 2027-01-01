@@ -8,9 +8,13 @@ import { GamePoster } from '@/components/game-poster';
 import { TabScreen, tabStyles } from '@/components/tab-screen';
 import { ThemedText, useRoundedFont } from '@/components/themed-text';
 import { games } from '@/constants/games';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { themed, useTheme, useAppearanceScheme } from '@/hooks/use-theme';
 
 export function GameLibrary({ searching = false }: { searching?: boolean }) {
+  const keyboardAppearance = useAppearanceScheme();
+  const colors = useTheme();
+  const styles = useStyles();
   const [search, setSearch] = useState('');
   const inputFont = useRoundedFont(700);
   const [focused, setFocused] = useState(false);
@@ -23,8 +27,8 @@ export function GameLibrary({ searching = false }: { searching?: boolean }) {
       label={searching ? 'Close search' : 'Search games'}
       onPress={() => searching ? router.navigate('/') : router.navigate('/search')}>
       {searching && (
-        <TextInput autoFocus placeholder="Search games" accessibilityLabel="Search games" autoCorrect={false}
-          clearButtonMode="while-editing" value={search} onChangeText={setSearch} placeholderTextColor={Colors.textSecondary} selectionColor={Colors.sky}
+        <TextInput keyboardAppearance={keyboardAppearance} autoFocus placeholder="Search games" accessibilityLabel="Search games" autoCorrect={false}
+          clearButtonMode="while-editing" value={search} onChangeText={setSearch} placeholderTextColor={colors.textSecondary} selectionColor={colors.sky}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
           style={[styles.search, inputFont, focused && styles.focused]} />
       )}
@@ -49,8 +53,8 @@ export function GameLibrary({ searching = false }: { searching?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  search: { color: Colors.text, minHeight: 54, borderRadius: 16, borderWidth: 2, borderColor: Colors.border, paddingHorizontal: Spacing.three, fontSize: 16, backgroundColor: Colors.backgroundElement },
-  focused: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
+const useStyles = themed(colors => StyleSheet.create({
+  search: { color: colors.text, minHeight: 54, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingHorizontal: Spacing.three, fontSize: 16, backgroundColor: colors.backgroundElement },
+  focused: { borderColor: colors.sky, backgroundColor: colors.backgroundSelected },
   pressed: { transform: [{ translateY: 3 }, { scale: 0.985 }] },
-});
+}));

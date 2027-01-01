@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/app-icons/lifted-pebble.png",
     "scheme": "kulfi",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.anonymous.kulfi"
     },

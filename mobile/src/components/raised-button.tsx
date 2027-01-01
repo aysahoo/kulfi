@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { iconTiming } from '@/components/icons/motion';
 import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
+import { themed } from '@/hooks/use-theme';
 
 type Props = {
   label: string;
@@ -16,6 +16,7 @@ type Props = {
 };
 
 export function RaisedButton({ label, onPress, secondary, compact, disabled, children }: Props) {
+  const styles = useStyles();
   const depth = useSharedValue(0);
   const face = useAnimatedStyle(() => ({ transform: [{ translateY: depth.get() }] }));
   return (
@@ -33,17 +34,17 @@ export function RaisedButton({ label, onPress, secondary, compact, disabled, chi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   target: { alignSelf: 'stretch', paddingBottom: 4 },
-  base: { ...StyleSheet.absoluteFill, top: 4, backgroundColor: Colors.buttonEdge, borderRadius: 16 },
+  base: { ...StyleSheet.absoluteFill, top: 4, backgroundColor: colors.buttonEdge, borderRadius: 16 },
   face: { minHeight: 52, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.button },
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.button },
   compactTarget: { alignSelf: 'center' },
   compactFace: { width: 46, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
-  tintEdge: { backgroundColor: Colors.secondaryButtonEdge },
-  secondary: { backgroundColor: Colors.primaryTint, borderWidth: 2, borderColor: Colors.secondaryButtonEdge },
-  outline: { backgroundColor: Colors.background, borderWidth: 2, borderColor: Colors.border },
-  neutral: { backgroundColor: Colors.border, borderColor: Colors.border },
+  tintEdge: { backgroundColor: colors.secondaryButtonEdge },
+  secondary: { backgroundColor: colors.primaryTint, borderWidth: 2, borderColor: colors.secondaryButtonEdge },
+  outline: { backgroundColor: colors.background, borderWidth: 2, borderColor: colors.border },
+  neutral: { backgroundColor: colors.border, borderColor: colors.border },
   flat: { opacity: 0 },
   label: { fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center' },
-});
+}));

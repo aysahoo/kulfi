@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { Icon, type IconName, iconMotion } from '@/components/icons';
 import { iconTiming, useIconPress } from '@/components/icons/motion';
-import { Colors } from '@/constants/theme';
+import { themed, useTheme } from '@/hooks/use-theme';
 
 const tabIconSize = 30;
 const navIcons = { index: 'heart', profile: 'profile' } as const;
@@ -22,6 +22,8 @@ function Tab({ name, label, selected, onPress, onLongPress }: {
   onPress: () => void;
   onLongPress: () => void;
 }) {
+  const colors = useTheme();
+  const styles = useStyles();
   const press = useIconPress();
   const progress = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
@@ -42,10 +44,10 @@ function Tab({ name, label, selected, onPress, onLongPress }: {
       style={styles.tab}>
       <Animated.View pointerEvents="none" style={press.style}>
         <Animated.View style={outline}>
-          <Icon name={name} color={Colors.iconMuted} size={tabIconSize} />
+          <Icon name={name} color={colors.iconMuted} size={tabIconSize} />
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, filled]}>
-          <Icon name={name} color={Colors.primary} variant="filled" size={tabIconSize} />
+          <Icon name={name} color={colors.primary} variant="filled" size={tabIconSize} />
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -53,6 +55,8 @@ function Tab({ name, label, selected, onPress, onLongPress }: {
 }
 
 export function GameTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const colors = useTheme();
+  const styles = useStyles();
   return (
     <View accessibilityRole="tablist" style={[styles.bar, {
       paddingBottom: Math.max(0, insets.bottom - 10),
@@ -61,7 +65,7 @@ export function GameTabBar({ state, descriptors, emitter, navigateToTab, insets 
     }]}>
       <View style={styles.tab} accessible accessibilityRole="tab" accessibilityLabel="Earth"
         aria-disabled aria-selected={false}>
-        <Icon name="earth" color={Colors.iconMuted} size={tabIconSize} />
+        <Icon name="earth" color={colors.iconMuted} size={tabIconSize} />
       </View>
       {state.routes.map((route, index) => {
         if (route.name !== 'index' && route.name !== 'profile') return null;
@@ -87,11 +91,11 @@ export function GameTabBar({ state, descriptors, emitter, navigateToTab, insets 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   bar: {
     flexDirection: 'row',
     justifyContent: 'center',
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   tab: { width: '25%', maxWidth: 120, height: 64, justifyContent: 'center', alignItems: 'center' },
-});
+}));

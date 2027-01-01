@@ -12,7 +12,8 @@ import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
 import { SettingsSheet, SettingsSheetHeader } from '@/components/settings-sheet';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, SheetColors, Spacing } from '@/constants/theme';
+import { SheetColors, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { appIcon, appIconQueryOptions, appIcons, setAppIconSelection, type IconName } from '@/lib/app-icons';
 
 type PhotoShortcutResult = 'selected' | 'requires-build' | 'unsupported' | 'cancelled' | 'updated' | 'requested';
@@ -34,7 +35,8 @@ function closeAppIconPicker() {
 }
 
 export default function AppIconScreen() {
-  const theme = isMobile ? SheetColors : Colors;
+  const colors = useTheme();
+  const theme = isMobile ? SheetColors : colors;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const selectionColor = theme.accent;
