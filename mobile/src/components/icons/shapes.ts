@@ -59,6 +59,11 @@ const lock: Shape = {
 };
 
 export const iconShapes = {
+  crossword: {
+    outline: box(3, 3, 14, 14, outerRadius) + 'M3 10h14M10 3v14',
+    dots: 'M10 3h3.5Q17 3 17 6.5V10h-7ZM3 10h7v7H6.5Q3 17 3 13.5Z',
+  },
+  backspace: { outline: 'M7.5 4.5h7Q17 4.5 17 7v6q0 2.5-2.5 2.5h-7L3 10Zm1.5 3.4 4.2 4.2m0-4.2L9 12.1' },
   heart: { outline: heart, filled: heartFill },
   calendar: {
     outline: box(edge, 4.5, span, 12.5, outerRadius) + 'M3 8.6h14M7 3v2.7m6-2.7v2.7',

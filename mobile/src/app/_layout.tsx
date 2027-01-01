@@ -43,6 +43,7 @@ export default function RootLayout() {
             }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+              <Stack.Screen name="play/crossword" options={{ headerShown: false }} />
               <Stack.Screen name="play/[id]" options={{ title: 'Play' }} />
               <Stack.Screen name="new-question" options={{ ...sheet, sheetAllowedDetents: [0.5, 1] }} />
               <Stack.Screen name="icon-gallery" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />

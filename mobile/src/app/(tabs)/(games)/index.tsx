@@ -19,6 +19,7 @@ export default function Games() {
   const bottom = useBottomTabBarHeight();
   const [search, setSearch] = useState<string | null>(null);
   const query = search?.trim().toLowerCase();
+  const showCrossword = !query || 'mini crossword'.includes(query);
   const results = (Object.keys(games) as (keyof typeof games)[]).filter(id =>
     !query || games[id].title.toLowerCase().includes(query));
   return (
@@ -42,9 +43,11 @@ export default function Games() {
         )}
         <ThemedText type="pageTitle">Play together</ThemedText>
         <View>
+          {showCrossword && <SettingsRow icon="crossword" title="Mini Crossword"
+            detail="Take turns solving today’s puzzle on one phone." opensPage onPress={() => router.push('/play/crossword')} />}
           {results.map((id, i) => <SettingsRow key={id} icon={icons[id]} title={games[id].title}
-            detail={games[id].instructions} opensPage divider={i > 0} onPress={() => router.push(`/play/${id}`)} />)}
-          {!results.length && <ThemedText themeColor="textSecondary">No matching games</ThemedText>}
+            detail={games[id].instructions} opensPage divider={showCrossword || i > 0} onPress={() => router.push(`/play/${id}`)} />)}
+          {!showCrossword && !results.length && <ThemedText themeColor="textSecondary">No matching games</ThemedText>}
         </View>
       </ScrollView>
     </SafeAreaView>

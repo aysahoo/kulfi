@@ -1,0 +1,57 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+
+import { Icon } from '@/components/icons';
+import { ThemedText } from '@/components/themed-text';
+import { Colors } from '@/constants/theme';
+import { formatTime } from '@/lib/crossword/daily';
+
+type Props = {
+  seconds: number;
+  words: number;
+  hints: number;
+  streak: number;
+  prompt: string;
+  finish: () => void;
+};
+
+export function CrosswordCompletion({ seconds, words, hints, streak, prompt, finish }: Props) {
+  return (
+    <Animated.View entering={FadeInDown.duration(280)} style={styles.content}>
+      <Animated.View entering={ZoomIn.duration(380)} style={styles.hearts}>
+        <Icon name="heart" color="#FF8DA8" variant="filled" size={76} style={styles.left} />
+        <Icon name="heart" color={Colors.accent} variant="filled" size={76} style={styles.right} />
+      </Animated.View>
+      <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>You solved it together!</ThemedText>
+      <ThemedText type="button" themeColor="textSecondary">{streak} day{streak === 1 ? '' : 's'} in a row</ThemedText>
+      <View style={styles.stats}>
+        {[[formatTime(seconds), 'Time'], [`${words}/${words}`, 'Words'], [hints, 'Hints']].map(([value, label]) => (
+          <View key={label} style={styles.stat}>
+            <ThemedText type="pageTitle">{value}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">{label}</ThemedText>
+          </View>
+        ))}
+      </View>
+      <View style={styles.prompt}>
+        <ThemedText type="smallBold" themeColor="textSecondary">For the two of you</ThemedText>
+        <ThemedText type="pageTitle">{prompt}</ThemedText>
+      </View>
+      <Pressable accessibilityRole="button" onPress={finish} style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}>
+        <ThemedText type="button" themeColor="onButton">Back to games</ThemedText>
+      </Pressable>
+      <ThemedText type="small" themeColor="textSecondary">A new puzzle arrives tomorrow.</ThemedText>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { flexGrow: 1, padding: 22, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  hearts: { width: 118, height: 90 },
+  left: { position: 'absolute', transform: [{ rotate: '-14deg' }] },
+  right: { position: 'absolute', right: 0, top: 12, transform: [{ rotate: '14deg' }] },
+  title: { textAlign: 'center', lineHeight: 37 },
+  stats: { flexDirection: 'row', marginVertical: 14 },
+  stat: { flex: 1, alignItems: 'center', gap: 2 },
+  prompt: { backgroundColor: '#E6F4FF', alignSelf: 'stretch', padding: 22, borderRadius: 24, gap: 8 },
+  button: { backgroundColor: Colors.button, alignSelf: 'stretch', alignItems: 'center', padding: 16, borderRadius: 99, marginTop: 14 },
+});
