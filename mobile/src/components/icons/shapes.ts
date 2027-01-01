@@ -100,6 +100,10 @@ export const iconShapes = {
     outline: box(3, 5, 10, 10, 2.6) + 'M13 8 2.9-2q1.1-.7 1.1.5v7q0 1.2-1.1.5L13 12',
     filled: box(2, 4, 12, 12, outerRadius) + 'M15.8 7.7l.9-.8q1.3-1 1.3.6v5q0 1.6-1.3.6l-.9-.8Z',
   },
+  earth: {
+    outline: circle(10, 10, 7),
+    dots: 'M4 7L6 4.5 10 3 11 5 9 7H7V9L10 10 11 12 8 16 7 13 5 11Z M16 7L13 8 12 10 14 12 14.5 15 17 11Z',
+  },
   globe: {
     outline: circle(10, 10, 7) + 'M3 10h14M10 3c2 1.8 3 4.1 3 7s-1 5.2-3 7c-2-1.8-3-4.1-3-7s1-5.2 3-7Z',
     filled: circle(10, 10, 8)

@@ -15,7 +15,7 @@ type Props = {
 export function CrosswordGrid({ board, game, locked, width, select }: Props) {
   const { cells } = board.words[game.word];
   const side = Math.floor((width - 4 * (size - 1)) / size);
-  const square = { width: side, height: side, borderRadius: Math.round(side * 0.16) };
+  const square = { width: side, height: side, borderRadius: Math.round(side * 0.22) };
   return (
     <View style={styles.grid}>
       {Array.from({ length: size }, (_, row) => (
@@ -31,17 +31,17 @@ export function CrosswordGrid({ board, game, locked, width, select }: Props) {
             const fixed = locked.has(i);
             const number = board.numbers.get(i);
             const status = fixed ? 'solved' : wrong ? 'incorrect' : checked ? 'correct' : '';
-            const ink = active && !wrong ? Colors.onButton : wrong ? '#AC2434' : fixed || checked ? '#116447' : Colors.text;
+            const ink = active && !wrong ? Colors.background : wrong ? Colors.error : fixed || checked ? Colors.success : Colors.text;
             return (
               <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: active }}
                 accessibilityLabel={`Row ${row + 1}, column ${col + 1}, ${number ? 'number ' + number + ', ' : ''}${letter || 'blank'} ${status}`}
                 onPress={() => select(i)}
-                style={[styles.cell, square, fixed && styles.fixed, selected && styles.selected,
+                style={({ pressed }) => [styles.cell, square, selected && styles.selected, fixed && styles.fixed, pressed && styles.pressed,
                   active && styles.active, wrong && styles.wrong]}>
                 {number !== undefined && <ThemedText maxFontSizeMultiplier={1.1}
-                  style={[styles.number, { color: active && !wrong ? Colors.onButton : Colors.textSecondary }]}>{number}</ThemedText>}
-                <ThemedText maxFontSizeMultiplier={1.1} style={[styles.letter, { fontSize: side * 0.44, color: ink }]}>{letter}</ThemedText>
-                {checked && !fixed && <View style={[styles.mark, { backgroundColor: wrong ? '#AC2434' : ink }]} />}
+                  style={[styles.number, { color: active && !wrong ? Colors.background : Colors.textSecondary }]}>{number}</ThemedText>}
+                <ThemedText maxFontSizeMultiplier={1.1} style={[styles.letter, { fontSize: side * 0.44, lineHeight: side * 0.56, color: ink }]}>{letter}</ThemedText>
+                {checked && !fixed && <View style={[styles.mark, { backgroundColor: wrong ? Colors.error : ink }]} />}
               </Pressable>
             );
           })}
@@ -54,13 +54,14 @@ export function CrosswordGrid({ board, game, locked, width, select }: Props) {
 const styles = StyleSheet.create({
   grid: { gap: 4, alignSelf: 'center' },
   row: { flexDirection: 'row', gap: 4 },
-  block: { backgroundColor: '#DFE3E9' },
-  cell: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#C5CCD5', backgroundColor: Colors.onButton },
-  fixed: { backgroundColor: '#E0F5EA', borderColor: '#B1E0C9' },
-  selected: { backgroundColor: '#DBF0FF', borderColor: '#88C8F6' },
-  active: { backgroundColor: '#0075C5', borderColor: '#0075C5' },
-  wrong: { backgroundColor: '#FFE5E9', borderColor: '#DA6674' },
+  block: { backgroundColor: Colors.border },
+  cell: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border, backgroundColor: Colors.background },
+  fixed: { backgroundColor: Colors.successTint, borderColor: '#B1E0C9' },
+  selected: { backgroundColor: Colors.backgroundSelected, borderColor: Colors.sky },
+  active: { backgroundColor: Colors.accent, borderColor: Colors.accent },
+  wrong: { backgroundColor: Colors.errorTint, borderColor: '#DA6674' },
+  pressed: { transform: [{ scale: 0.95 }] },
   mark: { position: 'absolute', bottom: 3, height: 3, width: 12, borderRadius: 2 },
-  number: { position: 'absolute', top: 1, left: 4, fontSize: 10, fontWeight: '700' },
-  letter: { fontWeight: '700', paddingTop: 4 },
+  number: { position: 'absolute', top: 1, left: 4, fontSize: 10, lineHeight: 12, fontWeight: '700' },
+  letter: { fontWeight: '900', paddingTop: 4 },
 });

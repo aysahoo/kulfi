@@ -14,24 +14,35 @@ export const Subora = {
 } as const;
 
 export const Colors = {
-  text: Subora.night,
-  background: Subora.snow,
-  backgroundElement: '#F0F0F3',
-  backgroundSelected: '#E0E1E6',
-  textSecondary: '#60646C',
-  iconMuted: '#969AA1',
-  border: Subora.mist,
-  accent: Subora.signal,
-  button: Subora.night,
-  onButton: '#FFFFFF',
+  text: '#233546',
+  background: '#FFFFFF',
+  backgroundElement: '#F2F7FB',
+  backgroundSelected: '#DDF4FF',
+  textSecondary: '#53697A',
+  iconMuted: '#73899A',
+  border: '#DCE6EC',
+  accent: '#0877AB',
+  sky: '#1CB0F6',
+  blueEdge: '#1394CF',
+  button: '#58CC02',
+  buttonEdge: '#409A05',
+  onButton: '#153209',
+  success: '#286613',
+  successTint: '#E1F8D3',
+  error: '#A6253A',
+  errorTint: '#FFE6E9',
+  heart: '#F54773',
+  gold: '#FFC800',
+  orange: '#FF9600',
 } as const;
 
 export const SheetColors = {
-  background: Subora.night,
-  backgroundElement: '#1F1F1F',
-  backgroundSelected: '#1F1F1F',
-  text: Subora.snow,
-  textSecondary: Subora.mist,
+  background: '#13232E',
+  backgroundElement: '#203541',
+  backgroundSelected: '#164960',
+  text: '#F3F9FF',
+  textSecondary: '#B6CBD8',
+  accent: '#71D5FF',
 } as const;
 
 export type ThemeColor = keyof typeof Colors;

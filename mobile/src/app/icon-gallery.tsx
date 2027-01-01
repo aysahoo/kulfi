@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingLeft: Spacing.four, paddingRight: Spacing.two, gap: Spacing.two,
   },
-  title: { flexShrink: 1, color: SheetColors.text, fontSize: 25, lineHeight: 32 },
+  title: { flexShrink: 1, color: SheetColors.text, fontWeight: '900', fontSize: 25, lineHeight: 32 },
   scroll: { flex: 1 },
   content: { paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, paddingBottom: Spacing.four, gap: Spacing.three },
   label: { color: SheetColors.text },
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   row: { gap: Spacing.one },
   samples: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   sample: {
-    flexGrow: 1, flexBasis: 114, minHeight: 44, borderRadius: 12,
+    flexGrow: 1, flexBasis: 114, minHeight: 52, borderRadius: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly',
     backgroundColor: SheetColors.backgroundElement,
   },

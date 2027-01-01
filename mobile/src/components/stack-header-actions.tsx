@@ -21,9 +21,3 @@ export function stackBackAction(visible = true) {
       : { headerLeft: render }),
   };
 }
-
-export function stackRightAction(render: () => ReactElement | null) {
-  return Platform.OS === 'ios'
-    ? { unstable_headerRightItems: () => plainItems(render()) }
-    : { headerRight: render };
-}

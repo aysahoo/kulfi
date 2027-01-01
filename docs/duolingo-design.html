@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duolingo • Interaction field guide</title>
+<style>
+:root{--bg:#fff;--ink:#233546;--muted:#536675;--line:#dce5eb;--soft:#f3f7fa;--blue:#076592;--tint:#def5ff;--green:#58cc02;--edge:#429900;--good:#dff8ce;--bad:#ffe3df;--ring:#7146cb}
+.dark{color-scheme:dark;--bg:#13232e;--ink:#f3f9ff;--muted:#b6cbd8;--line:#405865;--soft:#203541;--blue:#71d5ff;--tint:#164960;--good:#234c32;--bad:#5a3239;--ring:#ce82ff}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"Avenir Next",system-ui,sans-serif;margin:0}main,nav{max-width:1080px;padding:0 5%;margin:auto}nav,header,.row,.between{display:flex;gap:16px;align-items:center;flex-wrap:wrap}nav,.between{justify-content:space-between}nav{padding-block:24px;border-bottom:2px solid var(--line)}a,.k{color:var(--blue);font-weight:800}a{text-underline-offset:4px}nav a{text-decoration:none;font-size:15px}.k,button{font:900 14px/1.25 ui-rounded,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:12px 0;font-weight:900}h1{font-size:clamp(44px,6vw,75px)}h2{font-size:35px}h3{font-size:22px}p{color:var(--muted);max-width:68ch;margin:10px 0 18px}header{padding:46px 0;gap:6%}header article{flex:1 1 320px}section{padding:38px 0;border-top:2px solid var(--line)}button{color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:16px;min-height:48px;padding:12px 18px;box-shadow:0 4px var(--line);margin-bottom:4px;cursor:pointer;transition:transform 80ms,box-shadow 80ms,filter 100ms}
+button:hover:enabled{filter:brightness(.96)}button:active:enabled{transform:translateY(4px);box-shadow:none}button:disabled{background:var(--line);color:var(--muted);cursor:default;box-shadow:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ring);outline-offset:5px}
+.primary:enabled{background:var(--green);border-color:var(--green);color:#153209;box-shadow:0 4px var(--edge)}.primary:active:enabled{box-shadow:none}.phone{width:min(100%,354px);border:3px solid var(--line);border-radius:32px;padding:24px;margin:20px auto 0;box-shadow:0 9px var(--line)}.phone button{width:100%}.phone h3{font-size:25px;margin:22px 0}.choices{display:grid;gap:10px}.choices button{text-align:left;text-transform:none;font-size:18px;letter-spacing:0}.choices button[aria-pressed=true]{background:var(--tint);border-color:#1cb0f6;color:var(--blue);box-shadow:0 4px #1cb0f6}.choices button:active:enabled{box-shadow:none}.choices button:disabled{opacity:1}.track{flex:1;background:var(--line);height:15px;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .32s ease-out;padding-top:3px}.fill:after{content:"";display:block;margin:0 7px;background:#ffffff60;height:4px;border-radius:8px}
+#note{font-weight:700;font-size:15px;margin:16px 0;padding:10px;border-radius:12px;background:var(--soft)}#note.good{background:var(--good)}#note.bad{background:var(--bad)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px 28px}.palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:18px;margin:24px 0}.chip{height:72px;border-radius:18px;border:1px solid #80808040;margin-bottom:8px}small{font-size:14px;color:var(--muted)}.line{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}code{font-size:14px;overflow-wrap:anywhere}.panel{padding:22px;background:var(--soft);border-radius:22px;margin:22px 0}.panel p:last-child{margin-bottom:0}summary{cursor:pointer;font-weight:850;font-size:20px}details{border-bottom:1px solid var(--line);padding:15px 0}strong{color:var(--ink)}svg{max-width:100%}li{margin:10px 0} @media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:720px){nav .row{display:none}header{padding:28px 0}.line{grid-template-columns:1fr;gap:6px}.phone{padding:18px}}
+</style>
+<nav><b>UI FIELD GUIDE &nbsp; / &nbsp; 01</b><div class="row"><a href="#color">Color</a><a href="#type">Type</a><a href="#controls">Controls</a><a href="#flows">Flows</a><a href="#sources">Sources</a></div><button id="theme" aria-pressed="false">Dark mode</button></nav>
+<main><header><article><span class="k">Duolingo design study</span><h1>What makes a tap feel good?</h1>
+<p>A raised edge promises a press. Blue shows what you picked. A short explanation tells you what changed. Each visual cue has a job, so the screen can stay quiet around it.</p>
+<p><strong>Try the two prompts.</strong> Change a choice, check a wrong answer, then retry. Switch themes to see which cues survive.</p>
+<small>Independent study · Original examples · No character assets<br>Source links document published findings. Dimensions, timings, dark colors and interaction recipes are proposed starting points. Mobbin screens were unavailable.</small></article>
+<div class="phone"><div class="row"><div class="track"><div class="fill" id="bar"></div></div><b id="score">0 / 2</b></div><h3 id="question"></h3><div class="choices" id="choices"></div><div id="note" role="status"></div><button id="action" class="primary">Check</button></div></header>
+<section><span class="k">01 / Design direction</span><h2>Where the personality lives</h2>
+<div class="grid"><article><h3>In the silhouette</h3><p>Duolingo’s artists simplify shapes until the subject reads at a glance. Try one large rounded body, one offset detail and a small highlight. Test the silhouette at 24 px. <a href="https://blog.duolingo.com/shape-language-duolingos-art-style/">Art team</a></p></article>
+<article><h3>In the hierarchy</h3><p>Its tab refresh kept titles aligned while allowing different header heights. The team reduced type styles and used space to group content. Keep decorative headers for moments with meaningful progress to show. <a href="https://blog.duolingo.com/core-tabs-redesign/">Tab redesign</a></p></article>
+<article><h3>In the next step</h3><p>The learning path sequences review with new work. Apply this to a journal by surfacing one prompt for today, then an optional older memory to revisit. <a href="https://blog.duolingo.com/new-duolingo-home-screen-design/">Path rationale</a></p></article></div>
+<svg width="320" height="88" viewBox="0 0 320 88" role="img" aria-label="Original notebook, layered photo and completion badge examples">
+<rect x="10" y="10" width="60" height="70" rx="14" fill="#128cc5"/><rect x="10" y="6" width="60" height="64" rx="14" fill="#1cb0f6"/><path d="M25 6v64" stroke="#128cc5" stroke-width="6"/><rect x="34" y="22" width="26" height="11" rx="5" fill="white"/>
+<rect x="117" y="9" width="69" height="63" rx="14" fill="#9555c9" transform="rotate(-11 150 40)"/><rect x="126" y="15" width="69" height="63" rx="13" fill="#ce82ff"/><circle cx="176" cy="32" r="8" fill="#fff"/><path d="M136 61l14-19 12 13 7-6 15 12Z" fill="#fff" stroke="white" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="272" cy="46" r="35" fill="#e78c00"/><circle cx="272" cy="40" r="35" fill="#ffc800"/><path d="M254 40l12 12 23-25" stroke="#814900" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p>Use objects as recurring motifs. A notebook starts an entry, overlapping photos open a collection, and a stamped check marks completion. Keep functional icons simpler than milestone art.</p></section>
+<section id="color"><span class="k">02 / Color</span><h2>Separate choice from outcome</h2><p>Reference hues compiled from <a href="https://www.rainbrand.com/brand-guidelines/duolingo/">Rainbrand</a> and <a href="https://colorsinspo.com/brands/duolingo/">Colorsinspo</a>. The roles below are suggestions for your own theme.</p>
+<div id="swatches" class="palette"></div>
+<div class="panel"><strong>Contrast changes the button.</strong><p>White on #58CC02 measures about 2.1:1. The demo uses #153209 for roughly 6.7:1. If white lettering is essential, try #347800 underneath. Reserve bright colors for large fills and pair status colors with words or icons.</p></div>
+<div class="grid"><article><h3>Light recipe</h3><p>Canvas #FFFFFF · ink #233546 · supporting text #536675 · divider #DCE5EB · selected #DEF5FF · success #DFF8CE · retry #FFE3DF.</p></article><article><h3>Dark recipe</h3><p>Canvas #13232E · ink #F3F9FF · supporting text #B6CBD8 · divider #405865 · selected #164960 · success #234C32 · retry #5A3239.</p></article></div>
+<p>Use one dominant hue per task. Keep orange for ongoing activity, gold for an earned result and red for an issue requiring attention. For a distinct journal identity, try apricot covers, plum ink and green only for saved entries.</p></section>
+<section id="type"><span class="k">03 / Typography</span><h2>A round voice with a clear hierarchy</h2>
+<p>Designer Krista Radoeva documents <a href="https://www.kristaradoeva.com/work/duolingo">Feather Bold</a> as a custom identity face. <a href="https://www.rainbrand.com/brand-guidelines/duolingo/">Brand references</a> also identify DIN Next Rounded. This guide uses your system’s rounded or sans-serif face. For a similar feel, try Nunito Sans with heavy display weights.</p>
+<div class="line"><b style="font-size:34px;line-height:40px;font-weight:900">Week in review</b><code>Display · 34/40 · 900 · milestone only</code></div>
+<div class="line"><b style="font-size:26px;line-height:32px;font-weight:800">What stood out?</b><code>Title · 26/32 · 800 · left aligned</code></div>
+<div class="line"><b style="font-size:20px;line-height:26px">A small win</b><code>Section · 20/26 · 700 · group label</code></div>
+<div class="line"><span>Write a line about today.</span><code>Body · 17/26 · 400–500 · sentence case</code></div>
+<div class="line"><span class="k">Save entry</span><code>Action · 14/18 · 900 · +1 px tracking</code></div>
+<div class="line"><small>Saved just now</small><code>Metadata · 14/21 · 500 · secondary ink</code></div>
+<p>Values are size/line height in CSS pixels. Allow long labels to wrap. Keep sentence case for longer actions and scripts without uppercase. Use tabular numerals on changing counters to keep adjacent icons still.</p></section>
+<section id="controls"><span class="k">04 / Component recipes</span><h2>Give depth a meaning</h2>
+<p>Reserve the solid lower edge for surfaces that respond to a press. A static card can use a fine outline or simply a gap. Try holding down either active button.</p>
+<div class="panel"><div class="row"><button class="primary" id="save">Save entry</button><button id="undo">Undo</button><button disabled>Unavailable</button></div><div id="saved" role="status">Sample draft · Changes stay in this demo.</div></div>
+<div class="grid">
+<article><h3>Primary action</h3><p>48–52 px face, 16 px corners, 18 px side padding, 4 px solid base. Match the base to a deeper shade of the fill. On pointer down move the face 4 px and collapse the base. Commit on release inside the target.</p></article>
+<article><h3>Secondary action</h3><p>Use the same geometry with a neutral surface and 2 px outline. Put optional help in a text link. For irreversible deletion, use a specific verb, describe the loss and offer a safe way back.</p></article>
+<article><h3>Choice tile</h3><p>Start at 52 px tall with a 12 px gap. Keep the border width fixed when selected. Add a blue tint, visible tick and selected semantics. Let users change their minds before submission.</p></article>
+<article><h3>Word chips</h3><p>Use 12 px corners, 8 px gaps and a 2 px base. When a token moves, leave its slot visible to prevent the bank from shifting. Tap a placed word to return it. Provide tap controls for any drag action.</p></article>
+<article><h3>Text input</h3><p>Persistent label, 16–18 px text, 14 px inset and a 2 px focus border. Keep typed content visible on failure. Put the correction beneath the field and move the footer above the keyboard.</p></article>
+<article><h3>Progress</h3><p>Use a 12–16 px pill track, round caps and an inset glint. Show a numeric equivalent. Advance only after an accepted step. Separate total progress from seasonal badges or daily counts.</p></article>
+<article><h3>Navigation</h3><p>Give each destination a 48 px hit area, a 24–28 px icon and a short label. Mark the active tab with a filled shape and text emphasis. Preserve scroll position per tab. Hide global navigation during focused work.</p></article>
+<article><h3>Sheets and alerts</h3><p>Use 24 px top corners, a one-line title, one decision and a visible dismissal. Keep the task visible behind lightweight feedback. Trap focus in modal dialogs, support Escape and restore focus on close.</p></article>
+<article><h3>Waiting and failure</h3><p>Keep button dimensions stable during saving. Disable repeat submission, show “Saving…” and announce the result. On failure keep the draft, explain what was saved locally and offer Retry.</p></article></div>
+<h3>Layout at 390 px</h3><p>Use a 4 px base. Allow 20 px side margins for a 350 px working area, 8 px between a label and hint, 12 px between options, 24 px between groups and 32 px before a new section. Keep a bottom action above the safe area with 16 px clearance. Give scrolling content matching bottom padding.</p>
+<p>On wider displays, cap a single question around 560 px and keep its controls aligned with the prompt. At large text sizes, stack actions, let cards grow and allow the footer to scroll if it obscures the task.</p></section>
+<section><span class="k">05 / Interaction timing</span><h2>Make the response match the event</h2>
+<p>Duolingo describes iterating on rhythm for <a href="https://blog.duolingo.com/streak-milestone-design-animation/">streak milestones</a>. These timings are proposed for prototyping.</p>
+<div class="line"><b>Press · 60–90 ms</b><span>Compress immediately. On cancel, restore without firing. Keep the touch target stationary around the moving face in a native implementation.</span></div>
+<div class="line"><b>Selection · 100–150 ms</b><span>Swap fill and tick together. A single light haptic can confirm a new selection. Leave the rest of the screen still.</span></div>
+<div class="line"><b>Validation · 160–220 ms</b><span>Reveal a local status panel, preserve the answer and change the footer verb. A short optional sound can reinforce the written result.</span></div>
+<div class="line"><b>Progress · 280–360 ms</b><span>Ease out toward the new total. Keep the next action available throughout. Announce the count once.</span></div>
+<div class="line"><b>Milestone · 500–800 ms</b><span>Let a badge settle from 92% through 104% to 100%. Reserve this for genuine achievements. Allow immediate dismissal.</span></div>
+<p>Respect reduced motion with instant changes and a static result. Allow sound and haptics to be muted independently. Never rely on either for correctness. The examples here are silent.</p></section>
+<section id="flows"><span class="k">06 / Screen patterns</span><h2>From first visit to return</h2>
+<p>Duolingo describes asking about goals during setup, organizing content into units and offering explanations after errors. <a href="https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo/">Product walkthrough</a> · <a href="https://blog.duolingo.com/explain-my-answer-now-free/">Answer feedback</a></p>
+<p>Here’s how those ideas could work in a journal.</p>
+<details open><summary>First visit and permissions</summary><p>Ask “What do you want to remember?” Offer a few topics and a skip link. Use the choice to generate a first prompt. Ask about reminders after the first save, when the user knows what a reminder would open.</p></details>
+<details><summary>Home and daily activity</summary><p>Start with today’s date, a short prompt and one raised “Write a memory” action. Place a seven-day strip below it. Distinguish today, saved days and skipped days using labels and marks. A missed day stays neutral.</p></details>
+<details><summary>Focused entry and recovery</summary><p>Keep Back, draft status and the editor visible. Replace quiz-style correctness with save status. “Saved on this device” and “Synced” describe different outcomes. If sync fails, offer Retry without losing the entry.</p></details>
+<details><summary>Completion and streaks</summary><p>Show the saved entry first, then one meaningful statistic such as “3 days recorded this week.” Offer “Done” and an optional revisit. Celebrate a return after a break without pointing out a lost streak.</p></details>
+<details><summary>Collections, profile and social</summary><p>Use aligned titles across tabs. Let collection covers carry the color while dates and counts stay quiet. Show an empty collection with a sample prompt. Keep personal entries private by default and preview exactly what a share action includes.</p></details>
+<details><summary>Upgrade and settings</summary><p>Present an upgrade beside the feature that needs it. Show the actual price, renewal period and dismissal together. In settings use flat rows, persistent values and a separate destructive section. Preserve the route back to unfinished work.</p></details>
+<details><summary>Voice and copy</summary><p>Use a verb plus the object for actions. “Save memory” tells the user what happens. For recovery, “Your draft is here. Try syncing again.” For a milestone, “You captured five moments this month.” Keep praise specific and avoid guilt.</p></details>
+</section>
+<section id="sources"><span class="k">07 / Evidence</span><h2>Reading list and limits</h2>
+<ul><li>For layout decisions and before/after screens, see <a href="https://blog.duolingo.com/core-tabs-redesign/">Duolingo’s core tab refresh</a>.</li>
+<li>For visual construction, see <a href="https://blog.duolingo.com/shape-language-duolingos-art-style/">shape language</a> and <a href="https://www.kristaradoeva.com/work/duolingo">the type designer’s account</a>.</li>
+<li>For learning and motivation, see <a href="https://blog.duolingo.com/new-duolingo-home-screen-design/">the guided path</a>, <a href="https://blog.duolingo.com/explain-my-answer-now-free/">mistake explanations</a> and <a href="https://blog.duolingo.com/streak-milestone-design-animation/">milestone animation</a>.</li>
+<li>For secondary color and font references, see <a href="https://www.rainbrand.com/brand-guidelines/duolingo/">Rainbrand</a> and <a href="https://colorsinspo.com/brands/duolingo/">Colorsinspo</a>.</li></ul>
+<p>This study covers selected patterns. It does not establish exact production tokens, platform differences or timings. External pages may include brand characters. The examples use original shapes and local fonts.</p></section></main>
+<script>
+const get=id=>document.getElementById(id)
+for(const entry of ['58CC02 Feather Green / action','89E219 Mask Green / glint','1CB0F6 Macaw / selection','FF4B4B Cardinal / error','FFC800 Bee / reward','FF9600 Fox / streak','CE82FF Beetle / special','2B70C9 Humpback / depth','4B4B4B Eel / text','FFFFFF Snow / canvas']){
+const [hex,label]=[entry.slice(0,6),entry.slice(7)]
+get('swatches').insertAdjacentHTML('beforeend','<div><div class="chip" style="background:#'+hex+'"></div><b>#'+hex+'</b><br><small>'+label+'</small></div>')}
+get('theme').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('dark'))
+const save=get('save'),undo=get('undo')
+function draft(done){save.disabled=done;undo.disabled=!done;get('saved').textContent=done?'Entry saved in the demo.':'Sample draft · Changes stay in this demo.'}
+save.onclick=()=>draft(true);undo.onclick=()=>draft(false);draft(false)
+const tasks=[['Which color signals a choice?',['Gold','Blue','Red'],1,'Blue marks a selection before you check it.'],['What makes a button feel raised?',['A solid lower edge','Wider letters','A longer label'],0,'The lower edge gives the face room to travel.']]
+const action=get('action'),choices=get('choices'),note=get('note')
+let step=0,pick=-1,state='choose'
+function progress(n){get('bar').style.width=n*50+'%';get('score').textContent=n+' / 2'}
+function show(focus=false){
+state='choose';pick=-1;progress(step);choices.replaceChildren();note.className='';note.textContent='Pick one answer.';action.disabled=true;action.textContent='Check'
+get('question').textContent=tasks[step][0]
+tasks[step][1].forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',false)
+b.onclick=()=>{pick=i;Array.from(choices.children).forEach((c,j)=>{c.setAttribute('aria-pressed',i===j);c.textContent=(i===j?'✓  ':'')+tasks[step][1][j]});action.disabled=false;note.textContent='Ready to check.'};choices.append(b)})
+if(focus)choices.firstChild.focus()}
+action.onclick=()=>{
+if(state==='restart'){step=0;return show(true)}
+if(state==='retry')return show(true)
+if(state==='next'){if(++step<2)return show(true)
+get('question').textContent='Both steps complete!';choices.replaceChildren();note.textContent='✓  You tried selection, feedback and progress.';action.textContent='Start again';state='restart';return}
+let ok=pick===tasks[step][2];for(const b of choices.children)b.disabled=true
+note.className=ok?'good':'bad';note.textContent=(ok?'✓  Correct. ':'Try again. ')+tasks[step][3];state=ok?'next':'retry';action.textContent=ok?'Continue':'Retry';if(ok)progress(step+1)}
+show()
+</script></html>

@@ -36,7 +36,7 @@ export default function AppIconScreen() {
   const theme = isMobile ? SheetColors : Colors;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const selectionColor = isMobile ? theme.text : Colors.accent;
+  const selectionColor = theme.accent;
   const textColor = { color: theme.text };
   const linkColor = { color: selectionColor };
   const queryClient = useQueryClient();
@@ -303,17 +303,17 @@ const styles = StyleSheet.create({
   },
   header: { justifyContent: 'center', paddingHorizontal: Spacing.three },
   pageHeader: { minHeight: 44, paddingHorizontal: 44 },
-  heading: { fontSize: 19, lineHeight: 25, fontWeight: 700, textAlign: 'center' },
+  heading: { fontSize: 23, lineHeight: 29, fontWeight: 900, textAlign: 'center' },
   close: { position: 'absolute', right: 0, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   note: { paddingHorizontal: Spacing.three },
   gallery: { width: '100%', maxWidth: 440, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.three, paddingTop: Spacing.one, paddingBottom: Spacing.two },
   option: { width: '25%', paddingHorizontal: Spacing.one, alignItems: 'center', gap: Spacing.two },
-  tile: { width: '100%', aspectRatio: 1, borderRadius: 15, overflow: 'hidden' },
+  tile: { width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' },
   customTile: { alignItems: 'center', justifyContent: 'center' },
   customBadge: { position: 'absolute', right: 4, bottom: 4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   preview: { ...StyleSheet.absoluteFill },
-  pressed: { opacity: 0.72 },
-  selectionMarker: { width: 19, height: 19, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.94 }] },
+  selectionMarker: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   pending: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.35)', alignItems: 'center', justifyContent: 'center' },
   steps: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, gap: Spacing.one },
   openShortcuts: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },

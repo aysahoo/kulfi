@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View
 
 import { SplashAnimationComparison } from '@/components/splash-animation-preview';
 import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText, useRoundedFont } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
 import { appIcons, getAppIconImage, type IconName } from '@/lib/app-icons';
 
@@ -13,6 +13,7 @@ const previewPadding = Spacing.four;
 const sections = ['Artwork', 'Animations'] as const;
 
 export default function SplashLabScreen() {
+  const inputFont = useRoundedFont(700);
   const { width } = useWindowDimensions();
   const [section, setSection] = useState<(typeof sections)[number]>('Artwork');
   const [iconName, setIconName] = useState<IconName>('default');
@@ -51,7 +52,7 @@ export default function SplashLabScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: section === name }}
             onPress={() => setSection(name)}
-            style={[styles.button, section === name && styles.activeSection]}>
+            style={({ pressed }) => [styles.button, pressed && styles.pressed, section === name && styles.activeSection]}>
             <ThemedText type="smallBold" themeColor={section === name ? 'onButton' : 'text'}>{name}</ThemedText>
           </Pressable>
         ))}
@@ -73,10 +74,10 @@ export default function SplashLabScreen() {
             </View>
           </View>
           <View style={styles.options}>
-            <Pressable accessibilityRole="button" style={styles.button} onPress={() => setReplay((count) => count + 1)}>
+            <Pressable accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={() => setReplay((count) => count + 1)}>
               <ThemedText type="smallBold">Replay handoff</ThemedText>
             </Pressable>
-            <Pressable accessibilityRole="button" style={styles.button} onPress={resetDraft}>
+            <Pressable accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={resetDraft}>
               <ThemedText type="smallBold">Reset draft</ThemedText>
             </Pressable>
           </View>
@@ -89,7 +90,7 @@ export default function SplashLabScreen() {
                 autoCorrect={false}
                 maxLength={7}
                 onChangeText={setBackground}
-                style={styles.input}
+                style={[styles.input, inputFont]}
                 value={background}
               />
               {!validBackground && <ThemedText type="small">Use a color like #141516.</ThemedText>}
@@ -101,7 +102,7 @@ export default function SplashLabScreen() {
                 keyboardType="number-pad"
                 maxLength={3}
                 onChangeText={setSize}
-                style={styles.input}
+                style={[styles.input, inputFont]}
                 value={size}
               />
               {!validSize && <ThemedText type="small">Enter 24–240.</ThemedText>}
@@ -116,7 +117,7 @@ export default function SplashLabScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: iconName === name }}
                   onPress={() => setIconName(name)}
-                  style={[styles.button, iconName === name && styles.selected]}>
+                  style={({ pressed }) => [styles.button, pressed && styles.pressed, iconName === name && styles.selected]}>
                   <ThemedText type="smallBold">{label}</ThemedText>
                 </Pressable>
               ))}
@@ -146,18 +147,19 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: Spacing.three,
     justifyContent: 'center',
-    borderWidth: 1,
+    borderBottomWidth: 4, borderWidth: 2,
     borderColor: Colors.border,
-    borderRadius: 12,
+    borderRadius: 16,
   },
-  selected: { borderColor: Colors.accent },
-  activeSection: { backgroundColor: Colors.button, borderColor: Colors.button },
+  pressed: { transform: [{ translateY: 2 }] },
+  selected: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
+  activeSection: { backgroundColor: Colors.button, borderColor: Colors.buttonEdge },
   input: {
     minHeight: 44,
     paddingHorizontal: Spacing.three,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: Colors.border,
-    borderRadius: 12,
+    borderRadius: 16,
     color: Colors.text,
     fontSize: 16,
   },

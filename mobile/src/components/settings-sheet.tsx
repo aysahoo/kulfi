@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   content: { width: '100%', padding: Spacing.four, gap: Spacing.four },
   body: { gap: Spacing.four },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
-  title: { flexShrink: 1, color: SheetColors.text, fontSize: 25, lineHeight: 32, fontWeight: 700 },
+  title: { flexShrink: 1, color: SheetColors.text, fontSize: 25, lineHeight: 32, fontWeight: 900 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

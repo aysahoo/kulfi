@@ -1,15 +1,14 @@
 import type { ComponentProps } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
-import { JournalTextInput } from '@/components/journal-text-input';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export function OnboardingTextInput({ style, ...props }: ComponentProps<typeof JournalTextInput>) {
+export function OnboardingTextInput({ style, ...props }: ComponentProps<typeof TextInput>) {
   const theme = useTheme();
 
   return (
-    <JournalTextInput
+    <TextInput
       placeholderTextColor="#8B8B8B"
       {...props}
       style={[styles.input, { color: theme.text }, style]}
@@ -19,6 +18,7 @@ export function OnboardingTextInput({ style, ...props }: ComponentProps<typeof J
 
 const styles = StyleSheet.create({
   input: {
+    fontFamily: Fonts.rounded,
     minHeight: 46,
     paddingHorizontal: 0,
     paddingVertical: Spacing.two,

@@ -74,7 +74,7 @@ export function SplashAnimationComparison({ iconScale }: { iconScale: number }) 
           accessibilityLabel={`Play ${animation} full-screen`}
           onPress={() => setFullScreen(animation)}
           style={[styles.button, styles.blackButton]}>
-          <ThemedText type="smallBold" themeColor="onButton">{animation} · Full-screen</ThemedText>
+          <ThemedText type="smallBold" style={{ color: Colors.background }}>{animation} · Full-screen</ThemedText>
         </Pressable>
       ))}
       <View style={styles.row}>
@@ -245,11 +245,11 @@ function SplashAnimationPreview({
       }}>
       {!logoOnly && (
         <SafeAreaView edges={fullScreen ? ['top', 'left', 'right'] : []} style={styles.screen}>
-          <View style={[styles.journal, fullScreen && styles.journalFullScreen]}>
-            <ThemedText type={fullScreen ? 'title' : 'smallBold'}>Journal</ThemedText>
+          <View style={[styles.games, fullScreen && styles.gamesFullScreen]}>
+            <ThemedText type={fullScreen ? 'title' : 'smallBold'}>Play together</ThemedText>
             <View style={styles.entry}>
-              <ThemedText type="small" themeColor="textSecondary">Today</ThemedText>
-              {fullScreen && <ThemedText type="button">What happened today?</ThemedText>}
+              <ThemedText type="small" themeColor="textSecondary">Mini Crossword</ThemedText>
+              {fullScreen && <ThemedText type="button">Take turns solving today’s puzzle.</ThemedText>}
             </View>
           </View>
         </SafeAreaView>
@@ -351,8 +351,8 @@ const styles = StyleSheet.create({
   phone: { aspectRatio: 390 / 844, borderRadius: 20, overflow: 'hidden' },
   screen: { flex: 1, backgroundColor: Colors.background, overflow: 'hidden' },
   black: { backgroundColor: defaultSplash.backgroundColor },
-  journal: { gap: Spacing.two, padding: Spacing.three },
-  journalFullScreen: { gap: Spacing.four, padding: Spacing.four },
+  games: { gap: Spacing.two, padding: Spacing.three },
+  gamesFullScreen: { gap: Spacing.four, padding: Spacing.four },
   entry: { padding: Spacing.two, gap: Spacing.two, borderRadius: 12, backgroundColor: Colors.backgroundElement },
   overlay: { ...StyleSheet.absoluteFill },
   shine: { alignItems: 'center', justifyContent: 'center' },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   wash: { left: '-55%', right: '-55%' },
   button: {
     minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.three,
-    borderRadius: 12, borderWidth: 1, borderColor: Colors.border,
+    borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
   },
   modalButton: { backgroundColor: Colors.background },
   blackButton: { backgroundColor: '#000000', borderColor: '#333333' },

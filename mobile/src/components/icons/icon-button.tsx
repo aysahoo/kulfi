@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { Colors } from '@/constants/theme';
+
 import { Icon, type IconProps } from './icon';
 import { useIconPress } from './motion';
 
@@ -24,7 +26,7 @@ export function IconButton({
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      style={[styles.button, { backgroundColor }, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.button, { backgroundColor }, pressed && styles.pressed, disabled && styles.disabled]}>
       <Animated.View pointerEvents="none" style={press.style}>
         <Icon {...icon} />
       </Animated.View>
@@ -33,6 +35,7 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  pressed: { backgroundColor: Colors.sky + '32' },
   disabled: { opacity: 0.45 },
 });

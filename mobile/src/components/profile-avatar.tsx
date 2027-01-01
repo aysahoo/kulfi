@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icons';
-import { Subora } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 
 export const profileAvatarSize = 104;
 
@@ -20,7 +20,7 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: partner ? Subora.blueDark : '#D67908',
+        backgroundColor: partner ? Colors.sky : Colors.orange,
       }]}>
       <Icon name="avatarSpark" variant="filled" color="#FFFFFF" size={Math.round(size * 0.58)} />
       {!!uri && (
@@ -31,5 +31,5 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
 }
 
 const styles = StyleSheet.create({
-  avatar: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  avatar: { borderWidth: 3, borderColor: Colors.background, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,16 +7,21 @@ import type { Action } from '@/lib/crossword/engine';
 
 const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
-export function CrosswordKeyboard({ act }: { act: (action: Action) => void }) {
+type KeyHint = { color: string; label: string };
+
+export function CrosswordKeyboard({ act, hints }: {
+  act: (action: Action) => void;
+  hints?: Record<string, KeyHint>;
+}) {
   return (
     <View style={styles.keyboard}>
       {rows.map((keys, index) => (
         <View key={keys} style={[styles.row, index === 1 && styles.middle]}>
           {index === 2 && <View style={styles.wide} />}
           {keys.split('').map(letter => (
-            <Pressable key={letter} accessibilityRole="button" accessibilityLabel={letter}
+            <Pressable key={letter} accessibilityRole="button" accessibilityLabel={letter} accessibilityHint={hints?.[letter]?.label}
               onPress={() => act({ type: 'type', letter })}
-              style={({ pressed }) => [styles.key, pressed && styles.pressed]}>
+              style={({ pressed }) => [styles.key, hints?.[letter] && { backgroundColor: hints[letter].color }, pressed && styles.pressed]}>
               <ThemedText maxFontSizeMultiplier={1.3} style={styles.letter}>{letter}</ThemedText>
             </Pressable>
           ))}
@@ -37,11 +42,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 4 },
   middle: { marginHorizontal: '5%' },
   key: {
-    flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.onButton,
-    borderRadius: 7, borderBottomColor: '#B9BFC9', borderBottomWidth: 1.5,
+    flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.background,
+    borderRadius: 10, borderWidth: 1, borderColor: '#CDDBE4', borderBottomWidth: 4,
   },
-  letter: { fontSize: 19, fontWeight: '600' },
+  letter: { fontSize: 19, fontWeight: '900' },
   wide: { flex: 1.5 },
-  erase: { backgroundColor: '#C9CFD8' },
-  pressed: { backgroundColor: '#95D4FF', transform: [{ scale: 0.94 }] },
+  erase: { backgroundColor: Colors.backgroundSelected },
+  pressed: { backgroundColor: Colors.backgroundSelected, borderColor: Colors.sky, transform: [{ translateY: 3 }] },
 });
