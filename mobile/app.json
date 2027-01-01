@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Kulfi",
+    "slug": "kulfi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/app-icons/lifted-pebble.png",
+    "scheme": "kulfi",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.anonymous.kulfi"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icons/android/lifted-pebble-foreground.png",
+        "backgroundImage": "./assets/app-icons/android/lifted-pebble-background.png",
+        "monochromeImage": "./assets/app-icons/android/lifted-pebble-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.kulfi"
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/app-icons/lifted-pebble.png"
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/with-journal-app-icons",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your Kulfi app icon.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    }
+  }
+}
