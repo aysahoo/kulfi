@@ -48,7 +48,9 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const boardWidth = Math.min(330, width - insets.left - insets.right - 40, Math.max(220, height - insets.top - insets.bottom - 390));
+  const availableHeight = height - insets.top - insets.bottom;
+  const compact = availableHeight < 640;
+  const boardWidth = Math.min(342, width - insets.left - insets.right - 40, Math.max(220, availableHeight - 390));
   const entry = board.words[game.word];
   const canCheck = !game.checked && entry.cells.some(i => !locked.has(i) && game.letters[i]);
   const mistakes = entry.cells.filter(i => game.letters[i] && game.letters[i] !== board.solution[i]).length;
@@ -86,7 +88,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
           </View>
         )}
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={[styles.content, compact && styles.compactContent]} showsVerticalScrollIndicator={false}>
           {complete ? (
             <CrosswordCompletion seconds={seconds} words={board.words.length} hints={game.hints}
               streak={streak} prompt={puzzle.prompt} finish={exitGame} />
@@ -96,7 +98,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
                 <CrosswordGrid board={board} game={game} locked={locked} width={boardWidth} select={cell => act({ type: 'select', cell })} />
               </View>
               <View>
-                <View style={[styles.clue, !!feedback && (mistakes ? styles.retry : styles.correct)]}>
+                <View style={[styles.clue, compact && styles.compactClue, !!feedback && (mistakes ? styles.retry : styles.correct)]}>
                   <IconButton name="back" label="Previous clue" color={Colors.text} onPress={() => act({ type: 'move', delta: -1 })} />
                   <View style={styles.flex} accessibilityLiveRegion="polite">
                     <ThemedText type="smallBold" style={[styles.center, styles.blue, !!feedback && { color: mistakes ? Colors.error : Colors.success }]}>
@@ -142,6 +144,8 @@ const styles = StyleSheet.create({
   fill: { height: '100%', backgroundColor: Colors.primary, borderRadius: 8, overflow: 'hidden' },
   glint: { marginHorizontal: 8, marginTop: 4, borderRadius: 2, height: 4, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: 8 },
+  compactContent: { gap: 4 },
+  compactClue: { paddingVertical: 2, minHeight: 60 },
   board: { flexGrow: 1, justifyContent: 'center' },
   status: { gap: 8, marginHorizontal: 20, marginTop: 12, marginBottom: 8 },
   meta: { gap: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

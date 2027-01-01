@@ -40,6 +40,7 @@ Use semantic keys from `Colors` and `SheetColors`. Avoid duplicating hex values 
 | Canvas and surfaces | background #FFFFFF · backgroundElement #F2F7FB · border #DCE6EC |
 | Board and overlay | line #CFDBE4 · scrim #13232E88 · selectionEdge #9EDFFF |
 | Feedback borders | successBorder #B1E0C9 · errorBorder #DA6674 · neutralEdge #B9CBD6 |
+| Word Relay tiles and answer | goldTile #FFE17A · successTile #A5EA78 · button #D51F60 |
 | Gold feedback | goldTint #FFF0BF · onGoldTint #754200 |
 | Text and icons | text #233546 · textSecondary #53697A · iconMuted #73899A |
 | Selection and focus | accent #0877AB · sky #1CB0F6 · blueEdge #1394CF · backgroundSelected #DDF4FF |
@@ -85,15 +86,15 @@ Use GameHeader for all games. Keep the 21/27 title centered in a 48 pt minimum r
 
 Use one status row for elapsed time, current turn and solved fraction. Keep the date, theme and hint actions inside the help sheet. Center the square grid and show only the clue number, direction, clue and necessary feedback above the keyboard. Omit letter counts, decorative markers and instructional copy. Preserve crossing selection, clue switching, partner handoff, hints, daily rollover, persistence and streak logic.
 
-- Give grid tiles rounded corners and solid lower edges. Highlight the current word in pale blue and active square in deep blue. Keep solved cells green and checked mistakes red. Retain accessible row, column, letter and status descriptions.
+- Use the shared LetterTile with Word Relay for rounded faces, curved lower edges and full-width centered letters. Highlight the current word in pale blue and active square in deep blue. Anchor clue numbers to the square so borders never shift them. Keep solved cells green. Use a pale red face, red letter and curved red base for checked mistakes, with a neutral clue number and no red outline. Retain accessible row, column, letter and status descriptions.
 - Keep the raised keyboard compact and responsive. Show immediate key feedback. Use the clue panel for concise corrections. Keep previous and next clue controls accessible.
 - Center the 21/27 Mini Crossword title between Back and the matching raised blue info control for hints and puzzle details. Leave at least 8 pt on either side of the title and 12 pt before the status row. Use 24 pt icons with at least 44 pt targets, a 16 pt turn label and 14 pt tabular numbers. Keep the rounded 16 pt progress bar below the status row. Use a raspberry fill with a small highlight, numeric count and accessible value. Animate real progress only.
 - Keep Check word secondary and disabled when unavailable. Reveal a letter is the primary hint action. Preserve dismissal and the hint count.
-- Celebrate completion with Kulfi’s paired hearts, streak, time, words, hints, shared prompt and a single Back to games action. Keep the result readable with reduced motion.
+- Celebrate completion with a deep raspberry heading, Kulfi’s paired hearts, streak, time, words, hints, shared prompt and a single Back to games action. Keep the result readable with reduced motion.
 
 ## Word Relay
 
-Keep Word Relay beside Crossword in the two-column library with its purple poster. Preserve the daily themed pair, five guesses per word, alternating players and independent local save. Use the shared keyboard and raised actions. Use green, gold and gray letter tiles with screen-reader descriptions. Show only the current turn or a validation error above the board. Omit hints, theme banners, color legends, repeated player numbers, symbols and emoji. Check short screens with the keyboard and Check word button visible. Use `mobile/src/lib/relay/` for rules and offline dictionary data. Retain the dictionary license.
+Keep Word Relay beside Crossword in the two-column library with its purple poster. Use one daily five-letter word, five shared guesses, alternating players and an independent local save. Omit round counters and second-word prompts. End with one result and Back to games. Use the shared keyboard and raised actions. Use green, gold and gray letter tiles with rounded lower edges and screen-reader descriptions. Keep future rows pale and mark the next letter with a blue underline. Show only the current turn or a validation error above the board. Omit hints, theme banners, color legends, repeated player numbers, symbols and emoji. Check short screens with the keyboard and Check word button visible. Use `mobile/src/lib/relay/` for rules and offline dictionary data. Retain the dictionary license.
 
 ## Dots & Boxes
 

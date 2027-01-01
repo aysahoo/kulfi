@@ -4,7 +4,7 @@ export const games = [
     detail: 'Take turns solving today’s puzzle on one phone.' },
   { title: 'Word Relay', name: 'Word Relay', route: '/play/relay', poster: 'relay', icon: 'textFormat',
     daily: true, keywords: 'Daily puzzle',
-    detail: 'Guess two linked five-letter words together.' },
+    detail: 'Take turns guessing one five-letter word in five tries.' },
   { title: 'Dots & Boxes', name: 'Dots & Boxes', route: '/play/boxes', poster: 'boxes', icon: 'boxes',
     daily: false, keywords: 'dots boxes',
     detail: 'Connect dots and claim more boxes than your partner.' },

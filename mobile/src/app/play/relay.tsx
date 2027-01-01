@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
 import { GameHeader } from '@/components/game-header';
+import { LetterTile } from '@/components/letter-tile';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { clues } from '@/constants/relay';
@@ -15,7 +16,7 @@ import { usePuzzleDay } from '@/hooks/use-crossword';
 import { dailyIndex } from '@/lib/crossword/daily';
 import { gameStorage } from '@/lib/game-storage';
 import { dictionary } from '@/lib/relay/dictionary';
-import { ended, limit, pairs, restoreRelay, score, submit, type Mark, type Relay } from '@/lib/relay/engine';
+import { ended, limit, restoreRelay, score, submit, words, type Mark, type Relay } from '@/lib/relay/engine';
 
 const storage = gameStorage<Relay>('kulfi-relay-v1');
 
@@ -31,24 +32,20 @@ export default function WordRelay() {
 
 function DailyRelay({ date }: { date: string }) {
   const reduced = useReducedMotion();
-  const [, ...answers] = pairs[dailyIndex(date, pairs.length)];
-  const [game, setGame] = useState(() => restoreRelay(date, answers, storage.load()));
+  const [game, setGame] = useState(() => restoreRelay(date, dailyIndex(date, words.length), storage.load()));
   const [message, setMessage] = useState('');
   const [temporary, setTemporary] = useState(false);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const compact = height - insets.top - insets.bottom < 700;
-  const side = Math.floor(Math.min(62, (width - 60 - insets.left - insets.right) / 5,
-    Math.max(40, (height - insets.top - insets.bottom - 378) / 5)));
-  const { round, draft, guesses } = game;
-  const answer = answers[round];
-  const list = guesses[round];
+  const availableHeight = height - insets.top - insets.bottom;
+  const compact = availableHeight < 700;
+  const gap = compact ? 5 : 8;
+  const side = Math.floor(Math.min(62, (width - 40 - 4 * gap - insets.left - insets.right) / 5,
+    Math.max(40, (availableHeight - 358 - 4 * gap) / 5)));
+  const { answer, draft, guesses: list, starter } = game;
   const done = ended(list, answer);
   const won = list.includes(answer);
-  const firstWon = guesses[0].includes(answers[0]);
-  const total = Number(firstWon) + Number(guesses[1].includes(answers[1]));
-  const previousTurns = round === 0 ? 0 : guesses[0].length;
-  const player = (previousTurns + list.length) % 2 + 1;
+  const player = (starter - 1 + list.length) % 2 + 1;
   const hints: Record<string, typeof clues[Mark]> = {};
   const rows = list.map(word => {
     const marks = score(word, answer);
@@ -64,7 +61,7 @@ function DailyRelay({ date }: { date: string }) {
   }
 
   function check() {
-    const next = submit(game, answer, dictionary);
+    const next = submit(game, dictionary);
     if (typeof next === 'string') {
       setMessage(next);
       return;
@@ -81,10 +78,7 @@ function DailyRelay({ date }: { date: string }) {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
-        <GameHeader title="Word Relay" onBack={leave}>
-          <ThemedText type="smallBold" themeColor="accent" style={styles.count}
-            accessibilityLabel={`Word ${round + 1} of 2`}>{round + 1} / 2</ThemedText>
-        </GameHeader>
+        <GameHeader title="Word Relay" onBack={leave} />
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compact]}>
           {!done && (
@@ -92,30 +86,27 @@ function DailyRelay({ date }: { date: string }) {
               {message || `Player ${player}’s turn`}
             </ThemedText>
           )}
-          <View key={round} style={[styles.board, !done && styles.playArea]}>
+          <View style={[styles.board, { gap }, !done && styles.playArea]}>
             {Array.from({ length: done ? list.length : limit }, (_, row) => {
               const current = row === list.length;
               const word = list[row] ?? (current ? draft : '');
-              const owner = (previousTurns + row) % 2 + 1;
+              const owner = (starter - 1 + row) % 2 + 1;
               const description = Array.from(word, (letter, i) =>
                 rows[row] ? `${letter} ${clues[rows[row][i]].label}` : letter).join(', ');
               return (
-                <View key={row} style={styles.row} accessible={!!word || current}
+                <View key={row} style={[styles.row, { gap }]} accessible={!!word || current}
                   accessibilityLabel={`Guess ${row + 1} of ${limit}, Player ${owner}, ${description || 'blank'}`}>
                   {Array.from({ length: 5 }, (_, i) => {
                     const clue = rows[row] && clues[rows[row][i]];
+                    const cursor = current && i === draft.length;
+                    const edge = clue?.edge ?? (cursor ? Colors.sky : current && word[i] ? Colors.selectionEdge : Colors.border);
+                    const face = clue?.tile ?? (!current ? Colors.backgroundElement :
+                      word[i] || cursor ? Colors.backgroundSelected : Colors.background);
                     return (
-                      <Animated.View key={i}
-                        style={[styles.tile, { width: side, height: side }, current && !!word[i] && styles.active,
-                          current && i === draft.length && styles.cursor,
-                          !reduced && {
-                            transitionProperty: ['backgroundColor', 'borderColor'],
-                            transitionDuration: clue ? 145 : 80, transitionTimingFunction: 'ease-out',
-                          },
-                          clue && { backgroundColor: clue.color, borderColor: clue.edge }]}>
-                        <ThemedText maxFontSizeMultiplier={1.15} style={{ fontWeight: '900', color: clue?.ink ?? Colors.text,
-                          fontSize: side * 0.47, lineHeight: side * 0.61 }}>{word[i]}</ThemedText>
-                      </Animated.View>
+                      <LetterTile key={i} side={side} letter={word[i]} face={face} edge={edge}
+                        ink={clue?.ink ?? Colors.text} outlined={current} duration={reduced ? 0 : clue ? 145 : 80}>
+                        {cursor && <View style={styles.caret} />}
+                      </LetterTile>
                     );
                   })}
                 </View>
@@ -124,15 +115,20 @@ function DailyRelay({ date }: { date: string }) {
           </View>
           {done ? (
             <Animated.View entering={reduced ? undefined : FadeInDown.duration(220)} style={styles.summary}>
-              <ThemedText type="pageTitle" accessibilityLiveRegion="polite" style={styles.center}>
-                {round === 0 ? (won ? 'First word solved!' : `The word was ${answer}.`)
-                  : total === 2 ? 'You solved both words!' : `${total} of 2 words solved`}
-              </ThemedText>
-              <ThemedText style={styles.center} themeColor="textSecondary">
-                {round === 0 ? `Pass to Player ${player} for the second word.` : `${answers.join('  +  ')}\nA new pair arrives tomorrow.`}
-              </ThemedText>
-              <RaisedButton label={round === 0 ? 'Next word' : 'Back to games'}
-                onPress={() => round === 0 ? commit({ ...game, round: 1 }) : leave()} />
+              <View style={styles.result} accessible accessibilityLiveRegion="polite"
+                accessibilityLabel={won ? 'You solved it together!' : `Today’s word was ${answer}.`}>
+                {won ? (
+                  <ThemedText type="pageTitle" themeColor="success" style={styles.center}>You solved it together!</ThemedText>
+                ) : (
+                  <>
+                    <ThemedText type="smallBold" themeColor="textSecondary" style={styles.center}>Today’s word</ThemedText>
+                    <ThemedText type="subtitle" themeColor="button" style={styles.answer}
+                      adjustsFontSizeToFit numberOfLines={1}>{answer}</ThemedText>
+                  </>
+                )}
+              </View>
+              <ThemedText type="small" style={styles.center} themeColor="textSecondary">New word tomorrow</ThemedText>
+              <RaisedButton label="Back to games" onPress={leave} />
             </Animated.View>
           ) : (
             <View style={[styles.controls, compact && styles.tightControls]}>
@@ -156,19 +152,17 @@ function DailyRelay({ date }: { date: string }) {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.background },
   container: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 520 },
-  count: { fontVariant: ['tabular-nums'], textAlign: 'center' },
   center: { textAlign: 'center' },
   content: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingTop: 4, paddingBottom: 12 },
   compact: { gap: 6, paddingBottom: 4 },
   tightControls: { gap: 3 },
   playArea: { flexGrow: 1, justifyContent: 'center' },
-  board: { alignItems: 'center', gap: 5 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  tile: { backgroundColor: Colors.background, borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
-    alignItems: 'center', justifyContent: 'center' },
-  active: { backgroundColor: Colors.backgroundSelected, borderColor: Colors.selectionEdge },
-  cursor: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
+  board: { alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  caret: { position: 'absolute', width: '40%', height: 3, bottom: '20%', borderRadius: 2, backgroundColor: Colors.accent },
   controls: { gap: 8, paddingHorizontal: 12 },
   keyboard: { backgroundColor: Colors.backgroundElement, marginHorizontal: -12 },
-  summary: { alignItems: 'center', paddingHorizontal: 20, gap: 14 },
+  summary: { paddingHorizontal: 20, gap: 16 },
+  result: { gap: 4 },
+  answer: { textAlign: 'center', fontSize: 36, lineHeight: 44, letterSpacing: 3 },
 });

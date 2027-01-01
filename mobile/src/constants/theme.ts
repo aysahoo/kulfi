@@ -32,6 +32,8 @@ export const Colors = {
   successBorder: '#B1E0C9',
   errorBorder: '#DA6674',
   goldTint: '#FFF0BF',
+  goldTile: '#FFE17A',
+  successTile: '#A5EA78',
   onGoldTint: '#754200',
   neutralEdge: '#B9CBD6',
   accent: '#0877AB',
