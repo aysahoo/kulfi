@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  color: #302821;
+  background: #fffcf6;
+}
+
+main {
+  padding: 2rem;
+}
+
+h1 {
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+
+code {
+  font-size: 0.95em;
+}
