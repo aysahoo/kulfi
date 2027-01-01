@@ -7,8 +7,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CrosswordCompletion } from '@/components/crossword/crossword-completion';
 import { CrosswordGrid } from '@/components/crossword/crossword-grid';
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
-import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
+import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
@@ -19,7 +19,7 @@ import { formatEntryDate } from '@/lib/format';
 function WordProgress({ count, total }: { count: number; total: number }) {
   const percent = useSharedValue(count * 100 / total);
   useEffect(() => {
-    percent.set(withTiming(count * 100 / total, { duration: 320 }));
+    percent.set(withTiming(count * 100 / total, iconTiming(320)));
   }, [count, total, percent]);
   const fill = useAnimatedStyle(() => ({ width: `${percent.get()}%` }));
   return (
@@ -46,7 +46,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const boardWidth = Math.min(356, width - insets.left - insets.right - 36, Math.max(236, height - insets.top - insets.bottom - 438));
+  const boardWidth = Math.min(330, width - insets.left - insets.right - 40, Math.max(220, height - insets.top - insets.bottom - 390));
   const entry = board.words[game.word];
   const canCheck = !game.checked && entry.cells.some(i => !locked.has(i) && game.letters[i]);
   const mistakes = entry.cells.filter(i => game.letters[i] && game.letters[i] !== board.solution[i]).length;
@@ -62,14 +62,27 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
         <View style={styles.nav}>
-          <View style={styles.action}><IconButton name="back" label="Back" color={Colors.text} onPress={exitGame} /></View>
-          <ThemedText type="pageTitle" accessibilityRole="header">Mini Crossword</ThemedText>
-          <View style={[styles.action, { alignItems: 'flex-end' }]}>
-            {!complete && <Pressable accessibilityRole="button" style={({ pressed }) => [styles.hint, pressed && styles.pressed]} onPress={() => setHintsOpen(true)}>
-              <ThemedText type="button" style={styles.blue}>Hint</ThemedText>
-            </Pressable>}
-          </View>
+          <IconButton name="back" label="Back" color={Colors.text} onPress={exitGame} />
+          <ThemedText type="pageTitle" accessibilityRole="header" style={styles.center}>Mini Crossword</ThemedText>
+          {complete ? <View style={styles.spacer} /> : (
+            <IconButton name="help" label="Hints and puzzle details" color={Colors.accent} onPress={() => setHintsOpen(true)} />
+          )}
         </View>
+        {!complete && (
+          <View style={styles.status}>
+            <View style={styles.meta}>
+              <ThemedText type="smallBold" themeColor="textSecondary" style={styles.clock}>{formatTime(seconds)}</ThemedText>
+              <ThemedText type="button" themeColor="accent" accessibilityLiveRegion="polite" style={styles.center}>
+                {`Player ${game.partner}’s turn`}
+              </ThemedText>
+              <ThemedText type="smallBold" themeColor="textSecondary" style={styles.count}
+                accessibilityLabel={`${solved.length} of ${board.words.length} solved`}>
+                {solved.length} / {board.words.length}
+              </ThemedText>
+            </View>
+            <WordProgress count={solved.length} total={board.words.length} />
+          </View>
+        )}
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {complete ? (
@@ -77,32 +90,17 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
               streak={streak} prompt={puzzle.prompt} finish={exitGame} />
           ) : (
             <>
-              <View style={styles.meta}>
-                <View style={styles.flex}>
-                  <ThemedText type="small" themeColor="textSecondary">{formatEntryDate(date, 'short')}</ThemedText>
-                  <ThemedText type="pageTitle">{puzzle.theme}</ThemedText>
-                </View>
-                <Icon name="clock" color={Colors.textSecondary} size={18} />
-                <ThemedText style={styles.clock}>{formatTime(seconds)}</ThemedText>
-              </View>
-              <WordProgress count={solved.length} total={board.words.length} />
-              <CrosswordGrid board={board} game={game} locked={locked} width={boardWidth} select={cell => act({ type: 'select', cell })} />
-              <View style={styles.turn}>
-                <Icon name="partner" variant="filled" color={game.partner === 1 ? Colors.accent : '#A04477'} size={21} />
-                <ThemedText type="smallBold" accessibilityLiveRegion="polite" style={styles.flex}>
-                  {solved.length && !entry.cells.some(i => !locked.has(i) && game.letters[i])
-                    ? `Pass to Player ${game.partner}` : `Player ${game.partner}’s turn`}
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">{solved.length} of {board.words.length} solved</ThemedText>
+              <View style={styles.board}>
+                <CrosswordGrid board={board} game={game} locked={locked} width={boardWidth} select={cell => act({ type: 'select', cell })} />
               </View>
               <View>
                 <View style={[styles.clue, !!feedback && (mistakes ? styles.retry : styles.correct)]}>
                   <IconButton name="back" label="Previous clue" color={Colors.text} onPress={() => act({ type: 'move', delta: -1 })} />
                   <View style={styles.flex} accessibilityLiveRegion="polite">
-                    <ThemedText type="smallBold" style={[styles.blue, !!feedback && { color: mistakes ? Colors.error : Colors.success }]}>
-                      {entry.number} {entry.direction} · {entry.cells.length} letters{feedback ? ` · ${feedback}` : ''}
+                    <ThemedText type="smallBold" style={[styles.center, styles.blue, !!feedback && { color: mistakes ? Colors.error : Colors.success }]}>
+                      {entry.number} {entry.direction}{feedback ? ` · ${feedback}` : ''}
                     </ThemedText>
-                    <ThemedText type="button">{entry.clue}</ThemedText>
+                    <ThemedText type="button" style={styles.center}>{entry.clue}</ThemedText>
                   </View>
                   <IconButton name="chevron" label="Next clue" color={Colors.text} onPress={() => act({ type: 'move', delta: 1 })} />
                 </View>
@@ -120,7 +118,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
               <ThemedText type="pageTitle">Hints used · {game.hints}</ThemedText>
               <IconButton name="close" label="Close" color={Colors.text} onPress={() => setHintsOpen(false)} />
             </View>
-            <ThemedText themeColor="textSecondary">Take turns after each solved word. Tap a crossing twice to change direction.</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">{puzzle.theme} · {formatEntryDate(date, 'short')}</ThemedText>
             <RaisedButton secondary label="Check word" disabled={!canCheck} onPress={() => hint('check')} />
             <RaisedButton label="Reveal a letter" onPress={() => hint('reveal')} />
           </View>
@@ -134,22 +132,22 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.background },
   container: { width: '100%', maxWidth: 520, alignSelf: 'center', flex: 1 },
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
+  center: { textAlign: 'center', flexShrink: 1 },
   nav: { minHeight: 48, paddingHorizontal: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  action: { width: 60 },
-  hint: { minHeight: 44, minWidth: 56, borderRadius: 14, backgroundColor: Colors.backgroundSelected, alignItems: 'center', justifyContent: 'center' },
-  pressed: { transform: [{ scale: 0.94 }] },
+  spacer: { width: 44 },
   blue: { color: Colors.accent },
   retry: { backgroundColor: Colors.errorTint },
   correct: { backgroundColor: Colors.successTint },
-  track: { height: 12, backgroundColor: Colors.border, marginHorizontal: 20, borderRadius: 8 },
-  fill: { height: 12, backgroundColor: Colors.button, borderRadius: 8, overflow: 'hidden' },
-  glint: { marginHorizontal: 6, marginTop: 2, borderRadius: 3, height: 4, backgroundColor: '#97EB51' },
+  track: { height: 16, backgroundColor: Colors.border, borderRadius: 8 },
+  fill: { height: '100%', backgroundColor: Colors.primary, borderRadius: 8, overflow: 'hidden' },
+  glint: { marginHorizontal: 8, marginTop: 4, borderRadius: 2, height: 4, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: 8 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 20, paddingVertical: 4 },
-  clock: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  turn: { marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 30 },
-  clue: { flexDirection: 'row', alignItems: 'center', minHeight: 84, paddingVertical: 8, backgroundColor: Colors.backgroundSelected, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  board: { flexGrow: 1, justifyContent: 'center' },
+  status: { gap: 10, marginHorizontal: 20, marginTop: 4, marginBottom: 12 },
+  meta: { gap: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  clock: { flex: 1, minWidth: 44, fontVariant: ['tabular-nums'] },
+  count: { flex: 1, minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  clue: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 6, borderRadius: 16 },
   keys: { backgroundColor: Colors.backgroundElement },
   modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#13232E88' },
   sheet: { alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: Colors.background, padding: 20, gap: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28 },

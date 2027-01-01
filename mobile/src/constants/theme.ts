@@ -13,7 +13,12 @@ export const Subora = {
   blueDark: '#0080D1',
 } as const;
 
+const raspberry = '#FF477E';
+
 export const Colors = {
+  primary: raspberry,
+  primaryTint: '#FFF0F5',
+  secondary: '#965CFF',
   text: '#233546',
   background: '#FFFFFF',
   backgroundElement: '#F2F7FB',
@@ -24,14 +29,17 @@ export const Colors = {
   accent: '#0877AB',
   sky: '#1CB0F6',
   blueEdge: '#1394CF',
-  button: '#58CC02',
-  buttonEdge: '#409A05',
-  onButton: '#153209',
+  button: '#D51F60',
+  buttonEdge: '#AC164B',
+  onButton: '#FFFFFF',
+  secondaryButtonEdge: '#F5BDD1',
+  onSecondaryButton: '#A91B51',
   success: '#286613',
+  successEdge: '#58CC02',
   successTint: '#E1F8D3',
   error: '#A6253A',
   errorTint: '#FFE6E9',
-  heart: '#F54773',
+  heart: raspberry,
   gold: '#FFC800',
   orange: '#FF9600',
 } as const;

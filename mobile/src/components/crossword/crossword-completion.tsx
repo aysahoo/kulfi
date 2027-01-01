@@ -21,7 +21,7 @@ export function CrosswordCompletion({ seconds, words, hints, streak, prompt, fin
     <Animated.View entering={FadeInDown.duration(280)} style={styles.content}>
       <Animated.View entering={ZoomIn.duration(380)} style={styles.hearts}>
         <Icon name="heart" color={Colors.heart} variant="filled" size={76} style={styles.left} />
-        <Icon name="heart" color={Colors.sky} variant="filled" size={76} style={styles.right} />
+        <Icon name="heart" color={Colors.secondary} variant="filled" size={76} style={styles.right} />
       </Animated.View>
       <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>You solved it together!</ThemedText>
       <ThemedText type="button" style={styles.streak}>{streak} day{streak === 1 ? '' : 's'} in a row</ThemedText>
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
   streak: { color: '#884000', backgroundColor: '#FFF0C6', borderRadius: 14, paddingVertical: 6, paddingHorizontal: 14 },
   stats: { flexDirection: 'row', marginVertical: 12, gap: 6, alignSelf: 'stretch' },
   stat: { flex: 1, borderRadius: 16, borderWidth: 2, borderColor: Colors.border, paddingVertical: 12, alignItems: 'center', gap: 2 },
-  prompt: { marginBottom: 12, backgroundColor: Colors.successTint, alignSelf: 'stretch', padding: 22, borderRadius: 24, gap: 8 },
+  prompt: { marginBottom: 12, backgroundColor: Colors.primaryTint, alignSelf: 'stretch', padding: 22, borderRadius: 24, gap: 8 },
 });

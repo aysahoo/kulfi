@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   header: { minHeight: 56, alignItems: 'center', justifyContent: 'center' },
   back: { position: 'absolute', left: Spacing.three },
   content: { width: '100%', alignSelf: 'center', maxWidth: 560, paddingHorizontal: Spacing.four, paddingVertical: Spacing.five },
-  avatars: { backgroundColor: Colors.backgroundSelected, borderRadius: 24, paddingHorizontal: 10, paddingVertical: 24, flexDirection: 'row', justifyContent: 'center', gap: Spacing.three, marginBottom: Spacing.four },
+  avatars: { backgroundColor: Colors.primaryTint, borderRadius: 24, paddingHorizontal: 10, paddingVertical: 24, flexDirection: 'row', justifyContent: 'center', gap: Spacing.three, marginBottom: Spacing.four },
   person: { flexShrink: 1, alignItems: 'center', width: 132, gap: Spacing.two },
   personLabel: { textAlign: 'center' },
   inviteAvatar: {

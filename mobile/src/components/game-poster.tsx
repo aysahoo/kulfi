@@ -1,8 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop, Text } from 'react-native-svg';
 
+import { iconShapes } from '@/components/icons/shapes';
 import { ThemedText } from '@/components/themed-text';
+import { clues } from '@/constants/relay';
 import { Colors } from '@/constants/theme';
+import { score } from '@/lib/relay/engine';
 
 // Include the rotated board, tile shadows and outer sparkles in the frame.
 const artWidth = 304;
@@ -38,47 +41,93 @@ function PuzzleArt() {
   );
 }
 
+// A fixed example keeps today's answers private.
+const relayWord = 'MAGIC';
+const relayMarks = score(relayWord, 'MANGO');
+const arc = [[38, 130, -24], [92, 98, -12], [152, 85, 0], [212, 98, 12], [266, 130, 24]];
+
 function RelayArt() {
   return (
     <View pointerEvents="none" style={styles.art}>
       <Svg width="100%" height="100%" viewBox="0 0 304 229" aria-hidden>
-        <Path d="M35 74Q76 6 165 40T265 132Q233 218 84 192" fill="none"
-          stroke="#FFDBFF" strokeWidth="6" strokeDasharray="8 15" strokeLinecap="round" />
-        {[['P', 31, 90, -13], ['A', 87, 46, -6], ['S', 151, 57, 8], ['S', 211, 105, 14]].map(([letter,x,y,angle]) => (
-          <G key={x} transform={`translate(${x} ${y}) rotate(${angle} 31 36)`}>
-            <Rect y="7" width="62" height="72" rx="14" fill="#6632A8" />
-            <Rect width="62" height="72" rx="14" fill={letter === 'A' ? Colors.gold : Colors.background} />
-            <Text x="31" y="53" fontSize="47" fontWeight="900" textAnchor="middle" fill="#56258E">{letter}</Text>
-          </G>
+        <Path d="M52 189Q123 137 209 173Q138 117 52 189" fill="#F9CEFF" />
+        <Path d="M94 191Q149 158 205 182Q153 148 94 191" fill="#FFED99" />
+        {[[48, 56, 0.8], [234, 40, 0.55], [269, 69, 0.85], [216, 179, 1.4]].map(([x, y, scale]) => (
+          <Path key={x} transform={`translate(${x} ${y}) scale(${scale})`}
+            d="M0 -17Q2 -3 16 0Q2 3 0 17Q-2 3 -16 0Q-2 -3 0 -17"
+            fill={scale > 1 ? Colors.gold : Colors.background} />
         ))}
-        <Path d="M101 162H186M166 143L186 162L166 181" stroke="white" strokeWidth="12"
-          strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        {arc.map(([x, y, angle], i) => {
+          const clue = clues[relayMarks[i]];
+          return (
+            <G key={x} transform={`translate(${x} ${y}) rotate(${angle})`}>
+              <Rect x="-27" y="-17" width="54" height="54" rx="13" fill="#7939B5" />
+              <Rect x="-27" y="-20" width="54" height="54" rx="13" fill={clue.edge} />
+              <Rect x="-27" y="-27" width="54" height="54" rx="13" fill={clue.color} />
+              <Rect x="-18" y="-22" width="21" height="4" rx="2" fill="white" opacity="0.8" />
+              <Text x="0" y="14" textAnchor="middle" fontSize="37" fontWeight="900" fill={clue.ink}>
+                {relayWord[i]}
+              </Text>
+            </G>
+          );
+        })}
       </Svg>
     </View>
   );
 }
 
-export function GamePoster({ title, relay }: { title: string; relay: boolean }) {
-  const shade = relay ? '#51168D' : '#004C9A';
-  const edge = relay ? '#410978' : '#00346B';
+function BoxesArt() {
   return (
-    <View style={[styles.poster, { borderColor: edge, backgroundColor: relay ? '#A459F7' : Colors.sky }]}>
+    <View pointerEvents="none" style={styles.art}>
+      <Svg width="100%" height="100%" viewBox="0 0 304 229" aria-hidden>
+        <Path d="M127 44l-9-14m31 9 1-19m20 19 8-14" stroke="#FFF8CE" strokeWidth="7" strokeLinecap="round" />
+        <G transform="translate(44 60) rotate(-10 108 54)">
+          <Rect y="9" width="216" height="108" rx="12" fill="#AF391D" opacity="0.55" />
+          <Rect width="108" height="108" rx="9" fill={Colors.primaryTint} stroke={Colors.primary} strokeWidth="12" />
+          <Rect x="108" width="108" height="108" rx="9" fill={Colors.backgroundSelected} stroke={Colors.sky} strokeWidth="12" />
+          <Path d={iconShapes.heart.filled} transform="translate(15 15) scale(3.9)" fill={Colors.primary} />
+          <Path d={iconShapes.star.filled} transform="translate(122 14) scale(4)" fill={Colors.blueEdge} />
+          {[0, 108, 216].map(x => [0, 108].map(y => (
+            <G key={x + '-' + y} transform={`translate(${x} ${y})`}>
+              <Circle cy="4" r="15" fill="#75361F" opacity="0.45" />
+              <Circle r="15" fill="white" />
+              <Circle r="10" fill={Colors.text} />
+            </G>
+          )))}
+        </G>
+      </Svg>
+    </View>
+  );
+}
+
+const posters = {
+  crossword: { Art: PuzzleArt, shade: '#004C9A', edge: '#00346B', base: Colors.sky, outer: '#43C3FF', inner: '#70D6FF' },
+  relay: { Art: RelayArt, shade: '#51168D', edge: '#410978', base: Colors.secondary, outer: '#B775FF', inner: '#CA96FF' },
+  boxes: { Art: BoxesArt, shade: '#AA3414', edge: '#82200E', base: '#FF882B', outer: '#FFAA38', inner: '#FFD15C' },
+};
+
+export function GamePoster({ title, kind }: { title: string; kind: keyof typeof posters }) {
+  const { Art, shade, edge, base, outer, inner } = posters[kind];
+  const { width } = useWindowDimensions();
+  const gradient = `shade-${kind}`;
+  return (
+    <View style={[styles.poster, { borderColor: edge, backgroundColor: base }]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Svg width="100%" height="100%" viewBox="18 -8 304 340" preserveAspectRatio="none" aria-hidden>
           <Defs>
-            <LinearGradient id={relay ? "relayShade" : "shade"} x1="0%" y1="0%" x2="0%" y2="100%">
+            <LinearGradient id={gradient} x1="0%" y1="0%" x2="0%" y2="100%">
               <Stop offset="0" stopColor={shade} stopOpacity="0" />
               <Stop offset="0.65" stopColor={shade} stopOpacity="0.94" />
               <Stop offset="1" stopColor={edge} />
             </LinearGradient>
           </Defs>
-          <Circle cx="170" cy="145" r="158" fill={relay ? '#B775FF' : '#43C3FF'} />
-          <Circle cx="170" cy="145" r="121" fill={relay ? '#CA96FF' : '#70D6FF'} />
-          <Rect x="18" y="132" width="304" height="200" fill={relay ? 'url(#relayShade)' : 'url(#shade)'} />
+          <Circle cx="170" cy="145" r="158" fill={outer} />
+          <Circle cx="170" cy="145" r="121" fill={inner} />
+          <Rect x="18" y="132" width="304" height="200" fill={`url(#${gradient})`} />
         </Svg>
       </View>
-      {relay ? <RelayArt /> : <PuzzleArt />}
-      <ThemedText type="pageTitle" style={[styles.title, { textShadowColor: edge }]}>{title}</ThemedText>
+      <Art />
+      <ThemedText type="pageTitle" style={[styles.title, width < 350 && styles.compactTitle, { textShadowColor: edge }]}>{title}</ThemedText>
     </View>
   );
 }
@@ -87,7 +136,8 @@ const styles = StyleSheet.create({
   poster: { flexGrow: 1, borderRadius: 20, overflow: 'hidden',
     borderBottomWidth: 5, paddingTop: 6 },
   art: { width: '100%', aspectRatio: artWidth / artHeight },
+  compactTitle: { fontSize: 18 },
   title: { color: '#FFFFFF', fontSize: 20, lineHeight: 23, letterSpacing: -0.5,
-    paddingHorizontal: 10, paddingTop: 4, paddingBottom: 14, textAlign: 'center',
+    paddingHorizontal: 6, paddingTop: 4, paddingBottom: 14, textAlign: 'center',
     textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
 });

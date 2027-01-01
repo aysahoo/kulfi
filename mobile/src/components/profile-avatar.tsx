@@ -20,7 +20,7 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false }
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: partner ? Colors.sky : Colors.orange,
+        backgroundColor: partner ? Colors.secondary : Colors.primary,
       }]}>
       <Icon name="avatarSpark" variant="filled" color="#FFFFFF" size={Math.round(size * 0.58)} />
       {!!uri && (

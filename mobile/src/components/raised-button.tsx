@@ -24,9 +24,9 @@ export function RaisedButton({ label, onPress, secondary, compact, disabled, chi
       onPressIn={() => depth.set(withTiming(4, iconTiming(70)))}
       onPressOut={() => depth.set(withTiming(0, iconTiming(120)))}
       style={[styles.target, compact && styles.compactTarget]}>
-      <View style={[styles.base, secondary && styles.neutral, disabled && styles.flat]} />
-      <Animated.View style={[styles.face, compact && styles.compactFace, secondary && styles.secondary, disabled && styles.neutral, face]}>
-        {children ?? <ThemedText type="button" themeColor={disabled ? 'textSecondary' : secondary ? 'accent' : 'onButton'}
+      <View style={[styles.base, secondary && (compact ? styles.neutral : styles.tintEdge), disabled && styles.flat]} />
+      <Animated.View style={[styles.face, compact && styles.compactFace, secondary && (compact ? styles.outline : styles.secondary), disabled && styles.neutral, face]}>
+        {children ?? <ThemedText type="button" themeColor={disabled ? 'textSecondary' : secondary ? 'onSecondaryButton' : 'onButton'}
           style={styles.label}>{label}</ThemedText>}
       </Animated.View>
     </Pressable>
@@ -40,8 +40,10 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.button },
   compactTarget: { alignSelf: 'center' },
   compactFace: { width: 46, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
-  secondary: { backgroundColor: Colors.background, borderWidth: 2, borderColor: Colors.border },
-  neutral: { backgroundColor: Colors.border },
+  tintEdge: { backgroundColor: Colors.secondaryButtonEdge },
+  secondary: { backgroundColor: Colors.primaryTint, borderWidth: 2, borderColor: Colors.secondaryButtonEdge },
+  outline: { backgroundColor: Colors.background, borderWidth: 2, borderColor: Colors.border },
+  neutral: { backgroundColor: Colors.border, borderColor: Colors.border },
   flat: { opacity: 0 },
   label: { fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center' },
 });

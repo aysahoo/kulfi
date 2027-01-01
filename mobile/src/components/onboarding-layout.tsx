@@ -110,13 +110,13 @@ export function OnboardingButton({ label, onPress, disabled, busy, secondary = f
           },
         ]}>
           <Animated.View key={label} entering={fadeIn}>
-            <ThemedText type="button" themeColor={secondary ? 'textSecondary' : 'onButton'} style={styles.buttonText}>
+            <ThemedText type="button" themeColor={secondary || busy || disabled ? 'textSecondary' : 'onButton'} style={styles.buttonText}>
               {label}
             </ThemedText>
           </Animated.View>
           {busy && (
             <Animated.View entering={fadeIn} style={styles.spinner}>
-              <ActivityIndicator color={Colors.onButton} />
+              <ActivityIndicator color={Colors.textSecondary} />
             </Animated.View>
           )}
         </Animated.View>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   progressPosition: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   segment: { width: 16, height: 2.5, borderRadius: 2, backgroundColor: Colors.border },
-  currentSegment: { width: 32, backgroundColor: Colors.accent },
+  currentSegment: { width: 32, backgroundColor: Colors.primary },
   content: {
     flexGrow: 1, alignSelf: 'center', width: '100%', maxWidth: 460,
     paddingHorizontal: 39, paddingTop: 34, paddingBottom: Spacing.two,
@@ -145,9 +145,9 @@ const styles = StyleSheet.create({
   centerBody: { flexGrow: 1, justifyContent: 'center' },
   actions: { marginTop: 'auto', paddingTop: Spacing.four, gap: Spacing.two },
   button: { minHeight: 48, borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: '#00A8EA' },
+  primary: { backgroundColor: Colors.button },
   secondary: { minHeight: 44, backgroundColor: 'transparent' },
   buttonText: { textAlign: 'center', fontWeight: '600' },
-  disabledPrimary: { backgroundColor: '#A1DEF1' },
+  disabledPrimary: { backgroundColor: Colors.border },
   spinner: { position: 'absolute', right: Spacing.three },
 });

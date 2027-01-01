@@ -2,13 +2,14 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
 import { IconButton } from '@/components/icons/icon-button';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
+import { clues } from '@/constants/relay';
 import { Colors } from '@/constants/theme';
 import { usePuzzleDay } from '@/hooks/use-crossword';
 import { dailyIndex } from '@/lib/crossword/daily';
@@ -17,11 +18,6 @@ import { dictionary } from '@/lib/relay/dictionary';
 import { ended, limit, pairs, restoreRelay, score, submit, type Mark, type Relay } from '@/lib/relay/engine';
 
 const storage = gameStorage<Relay>('kulfi-relay-v1');
-const clues = {
-  exact: { label: 'Right spot', color: Colors.successTint, ink: Colors.success, edge: Colors.button, rank: 3 },
-  near: { label: 'Move it', color: '#FFF0BF', ink: '#754200', edge: Colors.gold, rank: 2 },
-  miss: { label: 'No match', color: Colors.border, ink: Colors.textSecondary, edge: '#B9CBD6', rank: 1 },
-};
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -34,7 +30,8 @@ export default function WordRelay() {
 }
 
 function DailyRelay({ date }: { date: string }) {
-  const [theme, ...answers] = pairs[dailyIndex(date, pairs.length)];
+  const reduced = useReducedMotion();
+  const [, ...answers] = pairs[dailyIndex(date, pairs.length)];
   const [game, setGame] = useState(() => restoreRelay(date, answers, storage.load()));
   const [message, setMessage] = useState('');
   const [temporary, setTemporary] = useState(false);
@@ -42,7 +39,7 @@ function DailyRelay({ date }: { date: string }) {
   const insets = useSafeAreaInsets();
   const compact = height - insets.top - insets.bottom < 700;
   const side = Math.floor(Math.min(62, (width - 60 - insets.left - insets.right) / 5,
-    Math.max(40, (height - insets.top - insets.bottom - 425) / 5)));
+    Math.max(40, (height - insets.top - insets.bottom - 378) / 5)));
   const { round, draft, guesses } = game;
   const answer = answers[round];
   const list = guesses[round];
@@ -91,18 +88,11 @@ function DailyRelay({ date }: { date: string }) {
         </View>
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compact]}>
-          <View style={styles.theme}>
-            <ThemedText type="pageTitle" style={styles.center}>{theme}</ThemedText>
-            {!done && (
-              <ThemedText type="smallBold" accessibilityLiveRegion="polite" themeColor="accent" style={styles.center}>
-                {`Player ${player}’s turn`}
-                <ThemedText type="small" themeColor="textSecondary">
-                  {round === 0 ? '  ·  Guess a five-letter word'
-                    : firstWon ? `  ·  Starts with ${answer[0]}` : `  ·  Goes with ${answers[0]}`}
-                </ThemedText>
-              </ThemedText>
-            )}
-          </View>
+          {!done && (
+            <ThemedText type="button" accessibilityLiveRegion="polite" themeColor={message ? 'error' : 'accent'} style={styles.center}>
+              {message || `Player ${player}’s turn`}
+            </ThemedText>
+          )}
           <View key={round} style={styles.board}>
             {Array.from({ length: done ? list.length : limit }, (_, row) => {
               const current = row === list.length;
@@ -116,10 +106,13 @@ function DailyRelay({ date }: { date: string }) {
                   {Array.from({ length: 5 }, (_, i) => {
                     const clue = rows[row] && clues[rows[row][i]];
                     return (
-                      <Animated.View key={clue ? 'answer' + i : i}
-                        entering={clue ? ZoomIn.duration(180).delay(35 * i) : undefined}
+                      <Animated.View key={i}
                         style={[styles.tile, { width: side, height: side }, current && !!word[i] && styles.active,
                           current && i === draft.length && styles.cursor,
+                          !reduced && {
+                            transitionProperty: ['backgroundColor', 'borderColor'],
+                            transitionDuration: clue ? 145 : 80, transitionTimingFunction: 'ease-out',
+                          },
                           clue && { backgroundColor: clue.color, borderColor: clue.edge }]}>
                         <ThemedText maxFontSizeMultiplier={1.15} style={{ fontWeight: '900', color: clue?.ink ?? Colors.text,
                           fontSize: side * 0.47, lineHeight: side * 0.61 }}>{word[i]}</ThemedText>
@@ -131,9 +124,9 @@ function DailyRelay({ date }: { date: string }) {
             })}
           </View>
           {done ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={styles.summary}>
+            <Animated.View entering={reduced ? undefined : FadeInDown.duration(220)} style={styles.summary}>
               <ThemedText type="pageTitle" accessibilityLiveRegion="polite" style={styles.center}>
-                {round === 0 ? (won ? 'You unlocked a clue!' : `The word was ${answer}.`)
+                {round === 0 ? (won ? 'First word solved!' : `The word was ${answer}.`)
                   : total === 2 ? 'You solved both words!' : `${total} of 2 words solved`}
               </ThemedText>
               <ThemedText style={styles.center} themeColor="textSecondary">
@@ -144,20 +137,6 @@ function DailyRelay({ date }: { date: string }) {
             </Animated.View>
           ) : (
             <View style={[styles.controls, compact && styles.tightControls]}>
-              {message ? (
-                <ThemedText accessibilityRole="alert" type="smallBold" themeColor="error" style={styles.center}>
-                  {message}
-                </ThemedText>
-              ) : (
-                <View style={styles.legend}>
-                  {Object.values(clues).map(clue => (
-                    <View key={clue.label} style={styles.legendItem}>
-                    <View style={[styles.swatch, { backgroundColor: clue.edge }]} />
-                    <ThemedText type="small" themeColor="textSecondary">{clue.label}</ThemedText>
-                  </View>
-                ))}
-                </View>
-              )}
               <View style={styles.keyboard}>
                 <CrosswordKeyboard hints={hints} act={action => {
                   if (action.type !== 'erase' && action.type !== 'type') return;
@@ -184,16 +163,12 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingBottom: 12 },
   compact: { gap: 6, paddingBottom: 4 },
   tightControls: { gap: 3 },
-  theme: { alignItems: 'center', marginHorizontal: 16, gap: 2 },
   board: { alignItems: 'center', gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  tile: { borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
+  tile: { backgroundColor: Colors.background, borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: Colors.border,
     alignItems: 'center', justifyContent: 'center' },
   active: { backgroundColor: Colors.backgroundSelected, borderColor: '#9EDFFF' },
   cursor: { borderColor: Colors.sky, backgroundColor: Colors.backgroundSelected },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  swatch: { height: 11, width: 11, borderRadius: 4 },
-  legend: { flexDirection: 'row', gap: 14, justifyContent: 'center', flexWrap: 'wrap' },
   controls: { gap: 8, paddingHorizontal: 12 },
   keyboard: { backgroundColor: Colors.backgroundElement, marginHorizontal: -12 },
   summary: { alignItems: 'center', paddingHorizontal: 20, gap: 14 },

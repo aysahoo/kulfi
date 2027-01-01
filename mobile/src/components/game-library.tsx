@@ -11,10 +11,12 @@ import { ThemedText, useRoundedFont } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
 
 const games = [
-  { title: 'Mini Crossword', name: 'Crossword', route: '/play/crossword', icon: 'crossword',
+  { title: 'Mini Crossword', name: 'Crossword', route: '/play/crossword', poster: 'crossword', icon: 'crossword',
     detail: 'Take turns solving today’s puzzle on one phone.' },
-  { title: 'Word Relay', name: 'Word Relay', route: '/play/relay', icon: 'textFormat',
+  { title: 'Word Relay', name: 'Word Relay', route: '/play/relay', poster: 'relay', icon: 'textFormat',
     detail: 'Guess two linked five-letter words together.' },
+  { title: 'Dots & Boxes', name: 'Dots & Boxes', route: '/play/boxes', poster: 'boxes', icon: 'boxes',
+    detail: 'Connect dots and claim more boxes than your partner.' },
 ] as const;
 
 export function GameLibrary({ searching = false }: { searching?: boolean }) {
@@ -24,8 +26,8 @@ export function GameLibrary({ searching = false }: { searching?: boolean }) {
   const [search, setSearch] = useState('');
   const inputFont = useRoundedFont(700);
   const [focused, setFocused] = useState(false);
-  const query = search.trim().toLowerCase();
-  const matches = games.filter(game => [game.title, 'Daily puzzle', game.detail].some(text => text.toLowerCase().includes(query)));
+  const query = search.trim().toLowerCase().replace(/\band\b/g, '&');
+  const matches = games.filter(game => [game.title, game.poster === 'boxes' ? 'dots boxes' : 'Daily puzzle', game.detail].some(text => text.toLowerCase().includes(query)));
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.fill}>
@@ -48,7 +50,7 @@ export function GameLibrary({ searching = false }: { searching?: boolean }) {
         )}
         <Animated.View entering={FadeInDown.duration(260)} style={[styles.results, !searching && styles.grid]}>
           {matches.length ? matches.map(game => (
-            <Pressable key={game.route} accessibilityRole="button" accessibilityLabel={game.title} accessibilityHint="Opens today’s puzzle"
+            <Pressable key={game.route} accessibilityRole="button" accessibilityLabel={game.title} accessibilityHint={game.poster === 'boxes' ? 'Opens your match' : 'Opens today’s puzzle'}
               onPress={() => router.push(game.route)}
               style={({ pressed }) => [searching ? styles.row : styles.tile, pressed && styles.pressed]}>
               {searching ? (
@@ -60,7 +62,7 @@ export function GameLibrary({ searching = false }: { searching?: boolean }) {
                   </View>
                   <View style={styles.arrow}><Icon name="chevron" size={20} color={Colors.text} /></View>
                 </>
-              ) : <GamePoster title={game.name} relay={game.route === '/play/relay'} />}
+              ) : <GamePoster title={game.name} kind={game.poster} />}
             </Pressable>
           )) : (
             <ThemedText themeColor="textSecondary">No matching games. Try “word”.</ThemedText>

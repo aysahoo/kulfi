@@ -40,14 +40,15 @@ Use semantic keys from `Colors` and `SheetColors`. Avoid duplicating hex values 
 | Canvas and surfaces | background #FFFFFF · backgroundElement #F2F7FB · border #DCE6EC |
 | Text and icons | text #233546 · textSecondary #53697A · iconMuted #73899A |
 | Selection and focus | accent #0877AB · sky #1CB0F6 · blueEdge #1394CF · backgroundSelected #DDF4FF |
-| Primary action | button #58CC02 · buttonEdge #409A05 · onButton #153209 |
-| Correct or solved | success #286613 · successTint #E1F8D3 |
+| Primary action | primary #FF477E · button #D51F60 · buttonEdge #AC164B · onButton #FFFFFF |
+| Secondary action | primaryTint #FFF0F5 · secondaryButtonEdge #F5BDD1 · onSecondaryButton #A91B51 |
+| Correct or solved | success #286613 · successEdge #58CC02 · successTint #E1F8D3 |
 | Error or retry | error #A6253A · errorTint #FFE6E9 |
-| Illustration accents | heart #F54773 · gold #FFC800 · orange #FF9600 |
+| Illustration accents | primaryTint #FFF0F5 · secondary #965CFF · heart #FF477E · gold #FFC800 · orange #FF9600 |
 | Dark sheet surfaces | background #13232E · backgroundElement #203541 · backgroundSelected #164960 |
 | Dark sheet foreground | text #F3F9FF · textSecondary #B6CBD8 · accent #71D5FF |
 
-Keep the main app light and the existing dark settings sheets dark. Use dark lettering on bright green. Reserve bright colors for meaningful states. Communicate state with text, shape or an icon as well as color.
+Keep the main app light and the existing dark settings sheets dark. Use bright raspberry for progress bars, deep raspberry with white lettering for primary buttons, soft pink for shared moments and violet for secondary accents. Keep blue for selections and focus. Keep green for correct answers and solved tiles. Reserve bright colors for meaningful states. Communicate state with text, shape or an icon as well as color.
 
 ## Typography and layout
 
@@ -59,7 +60,7 @@ Use `ThemedText` and `useRoundedFont` for inputs. Use locally bundled Nunito Sem
 | Games and Search | 34 / 40 | 900 |
 | Celebration subtitle | 32 / 44 | 900 |
 | Page title | 21 / 27 | 900 |
-| Poster title | 20 / 23 | 900 |
+| Poster title | 20 / 23 for all games, 18 / 23 below 350 pt screen width | 900 |
 | Body | 17 / 24 | 600 |
 | Button | 16 / 22 | 800 or 900 for raised labels |
 | Metadata | 14 / 20 | 600 or 800 |
@@ -68,7 +69,7 @@ Use a 4 pt spacing rhythm. Prefer 8 pt within groups, 12–16 pt between control
 
 ## Controls and motion
 
-- Use `RaisedButton` for primary and secondary actions. Standard face 52 pt minimum, corners 16 pt, solid base 4 pt. Secondary buttons use a white face and 2 pt neutral border. Search and close use the compact secondary variant with a 46 × 44 pt face and blue icon.
+- Use `RaisedButton` for primary and secondary actions. Standard face 52 pt minimum, corners 16 pt, solid base 4 pt. Secondary text buttons use a soft pink face, 2 pt pink border and berry lettering. Search and close keep the compact white 46 × 44 pt face, neutral border and blue icon.
 - Keep hit areas stable while the face moves down 4 pt in 70 ms and returns in 120 ms. Trigger actions on release. Disabled actions stay flat and inactive. Use `IconButton` for ordinary navigation controls.
 - Use the shared icon registry. Draw simple rounded silhouettes on the 20-unit grid with 2-unit strokes and round caps and joins. Default icon size is 24 pt. Provide at least 44 × 44 pt targets for standalone controls.
 - Use a 54 pt minimum search input with 16 pt corners, 2 pt border and blue focus treatment. Keep selection changes free of layout shifts.
@@ -77,17 +78,21 @@ Use a 4 pt spacing rhythm. Prefer 8 pt within groups, 12–16 pt between control
 
 ## Mini Crossword
 
-Keep the timer, date, theme, turn indicator, solved count, progress bar, clue controls, keyboard and hint sheet usable together. Preserve crossing selection, clue switching, partner handoff, hints, daily rollover, persistence and streak logic.
+Use one status row for elapsed time, current turn and solved fraction. Keep the date, theme and hint actions inside the help sheet. Center the square grid and show only the clue number, direction, clue and necessary feedback above the keyboard. Omit letter counts, decorative markers and instructional copy. Preserve crossing selection, clue switching, partner handoff, hints, daily rollover, persistence and streak logic.
 
 - Give grid tiles rounded corners and solid lower edges. Highlight the current word in pale blue and active square in deep blue. Keep solved cells green and checked mistakes red. Retain accessible row, column, letter and status descriptions.
 - Keep the raised keyboard compact and responsive. Show immediate key feedback. Use the clue panel for concise corrections. Keep previous and next clue controls accessible.
-- Show progress as a rounded 12 pt track with a small highlight, numeric count and accessible value. Animate real progress only.
+- Center the 21/27 Mini Crossword title between Back and Help. Place the timer, turn and solved count in the row below. Use 24 pt icons with 44 pt targets, a blue help icon, 16 pt turn label and 14 pt tabular numbers. Keep the rounded 16 pt progress bar below the status row. Use a raspberry fill with a small highlight, numeric count and accessible value. Animate real progress only.
 - Keep Check word secondary and disabled when unavailable. Reveal a letter is the primary hint action. Preserve dismissal and the hint count.
 - Celebrate completion with Kulfi’s paired hearts, streak, time, words, hints, shared prompt and a single Back to games action. Keep the result readable with reduced motion.
 
 ## Word Relay
 
-Keep Word Relay beside Crossword in the two-column library with its purple poster. Preserve the daily themed pair, five guesses per word, alternating players, first-word clue reward and independent local save. Use the shared keyboard and raised actions. Use green, gold and gray letter tiles with a labeled color legend and screen-reader descriptions. Keep ticks, crosses, arrows and emoji off the tiles and legend. Check short screens with the keyboard and Check word button visible. Use `mobile/src/lib/relay/` for rules and offline dictionary data. Retain the dictionary license.
+Keep Word Relay beside Crossword in the two-column library with its purple poster. Preserve the daily themed pair, five guesses per word, alternating players and independent local save. Use the shared keyboard and raised actions. Use green, gold and gray letter tiles with screen-reader descriptions. Show only the current turn or a validation error above the board. Omit hints, theme banners, color legends, repeated player numbers, symbols and emoji. Check short screens with the keyboard and Check word button visible. Use `mobile/src/lib/relay/` for rules and offline dictionary data. Retain the dictionary license.
+
+## Dots & Boxes
+
+Use a warm orange poster with two joined boxes, a heart and a star. Keep the two-player, same-device match independent of daily puzzles. Give each available line a distinct tap target. Show ownership with raspberry hearts and blue stars. Keep the score badges and current turn in one row above the board. Show the short rule only before the first move. Closing one or two boxes keeps the turn. Preserve local resume, confirmation before restarting and alternate starters on rematch.
 
 ## Before finishing UI work
 

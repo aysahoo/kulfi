@@ -46,6 +46,7 @@ export default function RootLayout() {
               headerTitle: ({ children }) => <ThemedText type="pageTitle">{children}</ThemedText>,
             }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="play/boxes" options={{ headerShown: false }} />
               <Stack.Screen name="play/relay" options={{ headerShown: false }} />
               <Stack.Screen name="play/crossword" options={{ headerShown: false }} />
               <Stack.Screen name="icon-gallery" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />

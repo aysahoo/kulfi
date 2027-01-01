@@ -59,6 +59,10 @@ const lock: Shape = {
 };
 
 export const iconShapes = {
+  boxes: {
+    outline: 'M4 4H16V16H4Z',
+    dots: circle(4, 4, 2) + circle(4, 16, 2) + circle(16, 4, 2) + circle(16, 16, 2),
+  },
   crossword: {
     outline: box(3, 3, 14, 14, outerRadius) + 'M3 10h14M10 3v14',
     dots: 'M10 3h3.5Q17 3 17 6.5V10h-7ZM3 10h7v7H6.5Q3 17 3 13.5Z',
@@ -155,6 +159,7 @@ export const iconShapes = {
   chevronUp: { outline: 'm4 12.8 6-6 6 6' },
   chevronDown: { outline: 'm4 7.2 6 6 6-6' },
   close: { outline: 'm5.1 5.1 9.8 9.8m0-9.8-9.8 9.8' },
+  restart: { outline: 'M3.5 8A6.75 6.75 0 1 1 4 13M3.5 3.5V8H8' },
   undo: { outline: 'M7.5 4.5 4 8l3.5 3.5M4 8h7.5a4.25 4.25 0 0 1 0 8.5H9' },
   textFormat: { outline: 'M3.5 5h9M8 5v11m4.5-6h4m-2 0v6' },
   bold: { outline: 'M6 3.8h4.6a3 3 0 0 1 0 6H6Zm0 6h5.3a3.35 3.35 0 0 1 0 6.7H6Z' },
