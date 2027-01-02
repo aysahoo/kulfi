@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   title: string;
+  artwork?: ReactNode;
   status?: ReactNode;
   children: ReactNode;
 } & (
@@ -17,7 +18,7 @@ type Props = {
   | { action?: never; label?: never; onPress?: never }
 );
 
-export function TabScreen({ title, status, action, label, onPress, children }: Props) {
+export function TabScreen({ title, artwork, status, action, label, onPress, children }: Props) {
   const colors = useTheme();
   const { height } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -29,7 +30,7 @@ export function TabScreen({ title, status, action, label, onPress, children }: P
         contentContainerStyle={[tabStyles.list, height < 720 && tabStyles.compact]}>
         <View style={tabStyles.actions}>
           <View style={tabStyles.heading}>
-            <ThemedText accessibilityRole="header" style={tabStyles.title}>{title}</ThemedText>
+            {artwork ?? <ThemedText accessibilityRole="header" style={tabStyles.title}>{title}</ThemedText>}
             {status}
           </View>
           {action && (

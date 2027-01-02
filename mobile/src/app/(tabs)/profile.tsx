@@ -35,7 +35,7 @@ export default function Profile() {
           <View style={[styles.person, !stacked && styles.column]}>
             <ProfileAvatar size={size} framed={false} />
             <View>
-              <ThemedText type="button" style={styles.name}>{first || 'Kulfi'}</ThemedText>
+              <ThemedText type="button" style={styles.name}>{first || 'Miliyo'}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>You</ThemedText>
             </View>
           </View>

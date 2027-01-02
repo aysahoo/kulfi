@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   cancelAnimation, Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
@@ -9,6 +8,9 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { GamePause } from '@/components/game-pause';
+import { usePlayerNames } from '@/hooks/use-couple';
+import { useGamePause } from '@/hooks/use-game-pause';
 import { GameHeader } from '@/components/game-header';
 import { Icon } from '@/components/icons';
 import { iconShapes } from '@/components/icons/shapes';
@@ -16,12 +18,10 @@ import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { WinConfetti } from '@/components/win-confetti';
 import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
-import { columns, drop, newMatch, position, rematch, restoreMatch, rows, type Match, type Player } from '@/lib/four';
+import { columns, drop, newMatch, position, rematch, rows, type Match, type Player } from '@/lib/four';
 import { finishGame } from '@/lib/play-streak';
 import { dropMotion, nextRelease } from '@/lib/four-motion';
-import { gameStorage } from '@/lib/game-storage';
 
-const storage = gameStorage<Match>('kulfi-four-v1');
 const pieceGap = 8;
 const topDown = Array.from({ length: rows }, (_, i) => rows - i - 1);
 
@@ -135,23 +135,16 @@ function BoardPiece({ player, size, motion }: {
   );
 }
 
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
-}
-
 export default function FourInARow() {
-  const colors = useTheme();
+  const names = usePlayerNames();
   const players = usePlayers();
   const styles = useStyles();
   const [{ match, motion }, setGame] = useState<{ match: Match; motion?: Drop }>(() => ({
-    match: restoreMatch(storage.load()),
+    match: newMatch(),
   }));
   const releases = useRef(Array<number>(columns).fill(0));
   const current = useRef(match);
   const [settled, setSettled] = useState<Match | null>(null);
-  const [restart, setRestart] = useState(false);
-  const [temporary, setTemporary] = useState(false);
   const reduced = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -164,14 +157,14 @@ export default function FourInARow() {
   const side = Math.floor(Math.min(gridWidth / columns, Math.max(44, preferred)));
   const { board, heights, turn, winning, winner, finished, last } = position(match);
   const showWin = winner && (!motion || reduced || settled === match);
-  const canRestart = match.moves.length > 0 && !finished;
+  const pause = useGamePause(match.moves.length > 0 && !finished);
+  const turnLabel = `${names[turn]}’s turn`;
   const active = winner ?? turn;
   const draw = finished && !winner;
 
   function commit(next: Match, motion?: Drop) {
     if (!next.moves.length) releases.current.fill(0);
     current.current = next;
-    setTemporary(!storage.save(next));
     setGame({ match: next, motion });
   }
 
@@ -197,16 +190,12 @@ export default function FourInARow() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <GameHeader title="Four in a Row" onBack={leave}>
-        <RaisedButton compact secondary label="Restart match" disabled={!canRestart} onPress={() => setRestart(true)}>
-          <Icon name="restart" color={canRestart ? colors.accent : colors.iconMuted} />
-        </RaisedButton>
-      </GameHeader>
+      <GameHeader title="Four in a Row" onBack={pause.back} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.status} accessible accessibilityLiveRegion="polite">
-          {!draw && <Piece player={active} size={32} />}
+          {showWin && <Piece player={active} size={32} />}
           <ThemedText type={showWin ? 'pageTitle' : 'button'} style={[styles.label, !draw && { color: players[active].ink }]}>
-            {showWin ? `Player ${winner} wins!` : draw ? 'It’s a draw!' : `Player ${active}’s turn`}
+            {showWin ? `${names[winner]} wins!` : draw ? 'It’s a draw!' : `${names[active]}’s turn`}
           </ThemedText>
         </View>
         <View style={styles.playArea}>
@@ -222,7 +211,7 @@ export default function FourInARow() {
               return (
                 <Pressable key={col} accessibilityRole="button" disabled={disabled} accessibilityState={{ disabled }}
                   accessibilityLabel={`Column ${col + 1}, ${count ? 'bottom to top: ' + pieces : 'empty'}${count === rows ? ', full' : ''}`}
-                  accessibilityHint={disabled ? undefined : `Drop a ${players[turn].icon} for Player ${turn}`}
+                  accessibilityHint={disabled ? undefined : `Drop a ${players[turn].icon} for ${names[turn]}`}
                   onPress={() => play(col, performance.now())}
                   style={{ width: side, overflow: 'hidden' }}>
                   {topDown.map(row => {
@@ -256,20 +245,10 @@ export default function FourInARow() {
               Tap a column to drop a piece. Line up four to win.
             </ThemedText>
           )}
-          {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         </View>
       </ScrollView>
-      <Modal transparent visible={restart} animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setRestart(false)}>
-        <View style={styles.overlay}>
-          <ScrollView style={styles.dialog} contentContainerStyle={styles.dialogBody} accessibilityViewIsModal
-            onAccessibilityEscape={() => setRestart(false)}>
-            <ThemedText type="pageTitle">Restart match?</ThemedText>
-            <ThemedText themeColor="textSecondary">This clears all the pieces.</ThemedText>
-            <RaisedButton secondary label="Restart" onPress={() => { commit(newMatch(match.starter)); setRestart(false); }} />
-            <RaisedButton label="Keep playing" onPress={() => setRestart(false)} />
-          </ScrollView>
-        </View>
-      </Modal>
+      <GamePause pause={pause} turn={turnLabel} player={turn}
+        restart={() => commit(newMatch(match.starter))} />
     </SafeAreaView>
   );
 }
@@ -287,7 +266,4 @@ const useStyles = themed(colors => StyleSheet.create({
   piece: { alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
   footer: { width: '100%', maxWidth: 520, paddingHorizontal: 20, minHeight: 56, justifyContent: 'center', gap: 8 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.scrim, padding: 20 },
-  dialog: { flexGrow: 0, width: '100%', maxWidth: 400, backgroundColor: colors.background, borderRadius: 24 },
-  dialogBody: { padding: 20, gap: 16 },
 }));

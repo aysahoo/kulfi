@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -7,6 +6,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CrosswordCompletion } from '@/components/crossword/crossword-completion';
 import { CrosswordGrid } from '@/components/crossword/crossword-grid';
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
+import { GamePause } from '@/components/game-pause';
+import { usePlayerNames } from '@/hooks/use-couple';
 import { GameHeader } from '@/components/game-header';
 import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
@@ -18,11 +19,6 @@ import { useCrossword, usePuzzleDay } from '@/hooks/use-crossword';
 import { formatTime, streakSummary } from '@/lib/crossword/daily';
 import { formatEntryDate } from '@/lib/format';
 
-function exitGame() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
-}
-
 export default function Crossword() {
   const day = usePuzzleDay();
   return <DailyCrossword key={day.date} {...day} />;
@@ -30,9 +26,12 @@ export default function Crossword() {
 
 function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   const colors = useTheme();
+  const names = usePlayerNames();
   const players = usePlayers();
   const styles = useStyles();
-  const { board, game, puzzle, act, locked, solved, complete, seconds, record, temporary } = useCrossword(date, running);
+  const { board, game, puzzle, act, locked, solved, complete, seconds, record, temporary, pause } = useCrossword(date, running);
+  const player = game.partner === 1 ? 1 : 2;
+  const turnLabel = `${names[player]}’s turn`;
   const [hintsOpen, setHintsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -54,7 +53,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
-        <GameHeader title="Mini Crossword" onBack={exitGame}>
+        <GameHeader title="Mini Crossword" onBack={pause.back}>
           {!complete && (
             <RaisedButton compact secondary label="Hints and puzzle details" onPress={() => setHintsOpen(true)}>
               <Icon name="info" color={colors.accent} />
@@ -66,8 +65,8 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
             <View style={styles.meta}>
               <ThemedText type="smallBold" themeColor="textSecondary" style={styles.clock}>{formatTime(seconds)}</ThemedText>
               <ThemedText type="button" accessibilityLiveRegion="polite"
-                style={[styles.center, { color: players[game.partner === 1 ? 1 : 2].ink }]}>
-                {`Player ${game.partner}’s turn`}
+                style={[styles.center, { color: players[player].ink }]}>
+                {turnLabel}
               </ThemedText>
               <ThemedText type="smallBold" themeColor="textSecondary" style={styles.count}
                 accessibilityLabel={`${solved.length} of ${board.words.length} solved`}>
@@ -81,7 +80,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compactContent]} showsVerticalScrollIndicator={false}>
           {complete ? (
             <CrosswordCompletion seconds={seconds} words={board.words.length} hints={game.hints}
-              summary={streakSummary(record, date)} prompt={puzzle.prompt} finish={exitGame} />
+              summary={streakSummary(record, date)} prompt={puzzle.prompt} finish={pause.leave} />
           ) : (
             <>
               <View style={styles.board}>
@@ -104,6 +103,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
           )}
         </ScrollView>
       </View>
+      <GamePause pause={pause} turn={turnLabel} player={player} />
       <Modal transparent visible={hintsOpen} animationType={reduceMotion ? "none" : "fade"} onRequestClose={() => setHintsOpen(false)}>
         <View style={styles.modal}>
           <Pressable accessibilityLabel="Close hints" accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={() => setHintsOpen(false)} />

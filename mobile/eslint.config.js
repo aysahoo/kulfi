@@ -9,6 +9,7 @@ module.exports = defineConfig([
     // These files draw fixed artwork or define the palette itself.
     ignores: [
       'src/constants/palette.ts',
+      'src/components/comimi/cloud.tsx',
       'src/components/{game-poster,partner-orbit,pebble-assembly,pebble-splash-effects}.tsx',
       'src/components/{splash-animation-preview,splash-artwork,welcome-accents}.tsx',
     ],

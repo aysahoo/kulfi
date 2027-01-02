@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <defs>
+    <linearGradient id="face" x2="0" y2="1"><stop stop-color="#F4F5FF"/><stop offset="1" stop-color="#D8E0FF"/></linearGradient>
+    <linearGradient id="iris" x2=".7" y2="1"><stop stop-color="#14234F"/><stop offset="1" stop-color="#304DA4"/></linearGradient>
+    <path id="cloud" d="M13 105C8 94 8 85 14 78C21 69 15 64 18 57C20 50 26 47 33 46C39 46 43 43 46 39C52 31 61 30 68 36C73 40 78 41 84 40C94 38 102 46 105 58V106Z"/>
+    <g id="pupil">
+      <circle r="11" fill="url(#iris)"/>
+      <path fill="white" transform="translate(-13.5 -13.5)" d="M16 6L17.8 7.6L20 7.8L18.5 9.6L18.3 12L16.5 10.4L14 10L15.7 8.5Z"/>
+      <circle cx="7.5" cy="-3" r=".95" fill="white"/>
+    </g>
+  </defs>
+  <rect width="100" height="100" fill="#4338EC"/>
+  <g stroke="white" stroke-opacity=".068" stroke-linejoin="round" fill="none">
+    <use href="#cloud" stroke-width="38"/><use href="#cloud" stroke-width="25"/><use href="#cloud" stroke-width="13"/>
+  </g>
+  <use href="#cloud" fill="url(#face)"/>
+  <path d="M33 74Q35 69 39 68 M73 58Q77 56 82 58" stroke="#354E9B" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <circle cx="47" cy="82.5" r="13.5" fill="white"/><circle cx="78" cy="75" r="13.5" fill="white"/>
+  <use href="#pupil" x="49.5" y="82.5"/><use href="#pupil" x="75.5" y="75"/>
+</svg>

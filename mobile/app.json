@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Kulfi",
+    "name": "Miliyo",
     "slug": "kulfi",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/app-icons/lifted-pebble.png",
+    "icon": "./assets/app-icons/miliyo-cloud.png",
     "scheme": "kulfi",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,16 +12,16 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/app-icons/android/lifted-pebble-foreground.png",
-        "backgroundImage": "./assets/app-icons/android/lifted-pebble-background.png",
-        "monochromeImage": "./assets/app-icons/android/lifted-pebble-foreground.png"
+        "foregroundImage": "./assets/app-icons/android/miliyo-cloud-foreground.png",
+        "backgroundImage": "./assets/app-icons/android/miliyo-cloud-background.png",
+        "monochromeImage": "./assets/app-icons/android/miliyo-cloud-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.kulfi"
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/app-icons/lifted-pebble.png"
+      "favicon": "./assets/app-icons/miliyo-cloud.png"
     },
     "plugins": [
       "expo-router",
@@ -35,7 +35,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo for your Kulfi app icon.",
+          "photosPermission": "Choose a photo for your Miliyo app icon.",
           "cameraPermission": false,
           "microphonePermission": false
         }

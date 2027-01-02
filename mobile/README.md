@@ -1,4 +1,4 @@
-# Kulfi
+# Miliyo
 
 Run `npm ci` and `npm start` from this directory. Use `npm run web` for the browser preview. Use `npm run ios` or `npm run android` for a native build with launcher icon support.
 

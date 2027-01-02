@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing, FadeIn, LayoutAnimationConfig, ZoomIn, useAnimatedStyle, useReducedMotion,
   useSharedValue, withSequence, withTiming,
@@ -9,6 +8,9 @@ import Animated, {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icons';
+import { GamePause } from '@/components/game-pause';
+import { usePlayerNames } from '@/hooks/use-couple';
+import { useGamePause } from '@/hooks/use-game-pause';
 import { GameHeader } from '@/components/game-header';
 import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
@@ -17,22 +19,15 @@ import { WinConfetti } from '@/components/win-confetti';
 import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
 import {
   boardLayout, boxes, dotRadius, draw, edges, gutter, newMatch, overhang,
-  position, rematch, restoreMatch, size, type Match, type Player,
+  position, rematch, size, type Match, type Player,
 } from '@/lib/boxes';
 import { finishGame } from '@/lib/play-streak';
-import { gameStorage } from '@/lib/game-storage';
 
-const storage = gameStorage<Match>('kulfi-boxes-v1');
 const dots = Array.from({ length: (size + 1) ** 2 }, (_, i) => ({
   row: Math.floor(i / (size + 1)), col: i % (size + 1),
 }));
 
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
-}
-
-function Score({ id, value, active }: { id: Player; value: number; active: boolean }) {
+function Score({ name, id, value, active }: { name: string; id: Player; value: number; active: boolean }) {
   const colors = useTheme();
   const players = usePlayers();
   const styles = useStyles();
@@ -50,7 +45,7 @@ function Score({ id, value, active }: { id: Player; value: number; active: boole
   }, [value, reduced, scale]);
   const pulse = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
-    <Animated.View accessible accessibilityLabel={`Player ${id}, ${player.icon}, ${value} ${value === 1 ? 'box' : 'boxes'}`}
+    <Animated.View accessible accessibilityLabel={`${name}, ${player.icon}, ${value} ${value === 1 ? 'box' : 'boxes'}`}
       style={[styles.score, !reduced && {
         transitionProperty: 'backgroundColor', transitionDuration: 130, transitionTimingFunction: 'ease-out',
       }, { backgroundColor: active ? player.fill : player.tint }]}>
@@ -65,7 +60,8 @@ function Score({ id, value, active }: { id: Player; value: number; active: boole
 const capture = ZoomIn.withInitialValues({ transform: [{ scale: 0.78 }] })
   .duration(185).easing(Easing.out(Easing.cubic)).delay(45);
 
-function Board({ state, play, layout, celebrate }: {
+function Board({ state, play, layout, celebrate, names }: {
+  names: ReturnType<typeof usePlayerNames>;
   celebrate: boolean;
   state: ReturnType<typeof position>;
   play: (id: number) => void;
@@ -86,7 +82,7 @@ function Board({ state, play, layout, celebrate }: {
         const player = owner && players[owner];
         return (
           <View key={i} pointerEvents="none" accessible={!!owner}
-            accessibilityLabel={owner ? `Box row ${row + 1}, column ${col + 1}, Player ${owner}` : undefined}
+            accessibilityLabel={owner ? `Box row ${row + 1}, column ${col + 1}, ${names[owner]}` : undefined}
             style={[styles.box, { top: 22 + row * step + inset, left: 22 + col * step + inset,
               width: boxSide, height: boxSide }]}>
             {player && (
@@ -107,7 +103,7 @@ function Board({ state, play, layout, celebrate }: {
         const restingScale = (step - 36) / step;
         return (
           <Pressable key={id} disabled={!!owner} accessibilityRole={owner ? 'text' : 'button'}
-            accessibilityLabel={owner ? `${label}, Player ${owner}` : label}
+            accessibilityLabel={owner ? `${label}, ${names[owner]}` : label}
             onPress={() => play(id)} style={[styles.hit, target]}>
             {({ pressed }) => {
               // Grow the guide from its center without changing the touch area.
@@ -140,14 +136,11 @@ function Board({ state, play, layout, celebrate }: {
 }
 
 export default function DotsAndBoxes() {
-  const colors = useTheme();
+  const names = usePlayerNames();
   const players = usePlayers();
   const styles = useStyles();
-  const [match, setMatch] = useState(() => restoreMatch(storage.load()));
+  const [match, setMatch] = useState(() => newMatch());
   const [celebrate, setCelebrate] = useState(false);
-  const [temporary, setTemporary] = useState(false);
-  const [restart, setRestart] = useState(false);
-  const reduceMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const layout = boardLayout(width - insets.left - insets.right, height - insets.top - insets.bottom);
@@ -156,11 +149,11 @@ export default function DotsAndBoxes() {
   const { scores, turn, earned, winner } = state;
   const activePlayer = winner ?? turn;
   const compact = layout.contentWidth < 320;
-  const canRestart = match.moves.length > 0 && !winner;
+  const pause = useGamePause(match.moves.length > 0 && !winner);
+  const turnLabel = `${names[turn]}’s turn`;
 
   function commit(next: Match) {
     setCelebrate(next.moves.length === edges.length);
-    setTemporary(!storage.save(next));
     setMatch(next);
   }
 
@@ -178,23 +171,19 @@ export default function DotsAndBoxes() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <GameHeader title="Dots &amp; Boxes" onBack={leave}>
-        <RaisedButton compact secondary label="Restart match" disabled={!canRestart} onPress={() => setRestart(true)}>
-          <Icon name="restart" color={canRestart ? colors.accent : colors.iconMuted} />
-        </RaisedButton>
-      </GameHeader>
+      <GameHeader title="Dots &amp; Boxes" onBack={pause.back} />
       <View style={[styles.container, { width: layout.side }]}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={[styles.scores, aligned]}>
-            <Score id={1} value={scores[1]} active={activePlayer === 1} />
+            <Score name={names[1]} id={1} value={scores[1]} active={activePlayer === 1} />
             <ThemedText accessibilityLiveRegion="polite" type={winner && !compact ? 'pageTitle' : 'button'}
               style={[styles.turn, { color: players[activePlayer].ink }]}>
-              {winner ? `Player ${winner} wins!` : earned ? `Player ${turn} again` : `Player ${turn}’s turn`}
+              {winner ? `${names[winner]} wins!` : earned ? `${names[turn]} goes again!` : turnLabel}
             </ThemedText>
-            <Score id={2} value={scores[2]} active={activePlayer === 2} />
+            <Score name={names[2]} id={2} value={scores[2]} active={activePlayer === 2} />
           </View>
           <LayoutAnimationConfig skipEntering>
-            <Board celebrate={celebrate} state={state} play={play} layout={layout} />
+            <Board names={names} celebrate={celebrate} state={state} play={play} layout={layout} />
           </LayoutAnimationConfig>
           <View style={[styles.footer, aligned]}>
             {winner ? (
@@ -208,20 +197,11 @@ export default function DotsAndBoxes() {
                 Two boxes in one move!
               </ThemedText>
             )}
-            {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
           </View>
         </ScrollView>
       </View>
-      <Modal visible={restart} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={() => setRestart(false)}>
-        <View style={styles.overlay}>
-          <ScrollView style={styles.dialog} contentContainerStyle={styles.dialogBody} accessibilityViewIsModal onAccessibilityEscape={() => setRestart(false)}>
-            <ThemedText type="pageTitle" accessibilityRole="header">Restart match?</ThemedText>
-            <ThemedText themeColor="textSecondary">This clears the board and both scores.</ThemedText>
-            <RaisedButton secondary label="Restart" onPress={() => { commit(newMatch(match.starter)); setRestart(false); }} />
-            <RaisedButton label="Keep playing" onPress={() => setRestart(false)} />
-          </ScrollView>
-        </View>
-      </Modal>
+      <GamePause pause={pause} turn={turnLabel} player={turn}
+        restart={() => commit(newMatch(match.starter))} />
     </SafeAreaView>
   );
 }
@@ -242,7 +222,4 @@ const useStyles = themed(colors => StyleSheet.create({
   claim: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
   dot: { position: 'absolute', backgroundColor: colors.text },
   footer: { minHeight: 56, justifyContent: 'center', gap: 10 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.scrim, padding: gutter },
-  dialog: { flexGrow: 0, width: '100%', maxWidth: 400, backgroundColor: colors.background, borderRadius: 24 },
-  dialogBody: { padding: gutter, gap: 16 },
 }));

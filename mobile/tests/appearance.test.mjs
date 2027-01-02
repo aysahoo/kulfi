@@ -20,6 +20,7 @@ function checkContrast(ink, surface, minimum, label) {
 for (const [mode, colors] of Object.entries({ light: Colors, dark: DarkColors })) {
   test(mode + ' text stays readable on controls and game tiles', () => {
     for (const [ink, surface] of [
+      ['cloudEdge', 'background'], ['comimiInk', 'background'], ['comimiHeart', 'background'],
       ['textSecondary', 'backgroundElement'], ['textSecondary', 'primaryTint'],
       ['textSecondary', 'errorTint'], ['textSecondary', 'backgroundSelected'],
       ['success', 'successTint'], ['error', 'background'], ['text', 'border'],
@@ -37,7 +38,7 @@ for (const [mode, colors] of Object.entries({ light: Colors, dark: DarkColors })
     for (const [ink, surface] of [
       ['accent', 'backgroundSelected'], ['accent', 'backgroundElement'],
       ['onAvatar', 'secondary'], ['secondary', 'background'],
-      ['presenceOnline', 'background'], ['iconMuted', 'background'], ['primary', 'background'], ['streakFlame', 'background'],
+      ['onButton', 'completedPuzzle'], ['presenceOnline', 'background'], ['iconMuted', 'background'], ['primary', 'background'], ['streakFlame', 'background'],
     ]) {
       checkContrast(colors[ink], colors[surface], 3, `${ink} on ${surface}`);
     }

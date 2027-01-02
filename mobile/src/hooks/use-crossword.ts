@@ -3,6 +3,7 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { useGamePause } from '@/hooks/use-game-pause';
 import { dailyIndex, recordWin, restore } from '@/lib/crossword/daily';
 import { type Action, type Game, buildBoard, newGame, play, progress } from '@/lib/crossword/engine';
 import { puzzles } from '@/lib/crossword/puzzles';
@@ -32,7 +33,7 @@ export function usePuzzleDay() {
   return { date, running: focused && active };
 }
 
-export function useCrossword(date: string, running: boolean) {
+export function useCrossword(date: string, active: boolean) {
   const puzzle = puzzles[dailyIndex(date, puzzles.length)];
   const board = useMemo(() => buildBoard(puzzle), [puzzle]);
   const [data, setData] = useState(() => restore(board, date, newGame(board), load()));
@@ -40,9 +41,17 @@ export function useCrossword(date: string, running: boolean) {
   const { game, seconds } = data;
   const status = useMemo(() => progress(board, game), [board, game]);
   const lastGame = useRef<Game | null>(null);
-  const latest = useRef(data);
+  const latest = useRef<typeof data | null>(data);
+  const pause = useGamePause(!status.complete && game.letters.some(Boolean), () => {
+    if (status.complete) return;
+    // Do not let the blur or unmount checkpoint restore the discarded board.
+    latest.current = null;
+    save({ ...data, game: newGame(board), seconds: 0 });
+  });
+  const running = active && !pause.paused;
 
   useEffect(() => {
+    if (!latest.current) return;
     latest.current = data;
     // Save edits immediately and checkpoint the clock without writing every second.
     if (lastGame.current !== game || seconds % 5 === 0 || !running) {
@@ -50,7 +59,9 @@ export function useCrossword(date: string, running: boolean) {
       lastGame.current = game;
     }
   }, [data, game, running, seconds]);
-  useEffect(() => () => { save(latest.current); }, []);
+  useEffect(() => () => {
+    if (latest.current) save(latest.current);
+  }, []);
 
   useEffect(() => {
     if (!running || status.complete) return;
@@ -79,5 +90,5 @@ export function useCrossword(date: string, running: boolean) {
       return { ...prev, ...record, game: next };
     });
   }
-  return { ...data, ...status, record: data, puzzle, board, act, temporary };
+  return { ...data, ...status, record: data, pause, puzzle, board, act, temporary };
 }

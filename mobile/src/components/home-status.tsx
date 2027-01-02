@@ -34,9 +34,11 @@ export function HomeStatus() {
     <View style={styles.status}>
       <DailyStreak />
       <View accessible accessibilityLabel={label} accessibilityLiveRegion="polite">
-        <PartnerAvatar size={28} />
+        <PartnerAvatar size={36} />
         {online !== null && (
-          <Animated.View pointerEvents="none" style={[styles.dot, { borderColor: colors.background }, dotColor]} />
+          <View pointerEvents="none" style={[styles.dotBacking, { backgroundColor: colors.background }]}>
+            <Animated.View style={[styles.dot, dotColor]} />
+          </View>
         )}
       </View>
     </View>
@@ -45,5 +47,6 @@ export function HomeStatus() {
 
 const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 16, marginLeft: 'auto' },
-  dot: { position: 'absolute', bottom: -2, right: -2, width: 12, height: 12, borderWidth: 2, borderRadius: 6 },
+  dotBacking: { position: 'absolute', bottom: 0, right: 0, padding: 2, borderRadius: 5.5 },
+  dot: { width: 7, height: 7, borderRadius: 3.5 },
 });

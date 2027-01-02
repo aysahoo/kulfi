@@ -7,6 +7,8 @@ import type { StreakSummary } from '@/lib/crossword/daily';
 import { gameStorage } from '@/lib/game-storage';
 import { selectedFlame } from '@/lib/streak-rewards';
 
+const headerStatusSize = 32;
+
 const preferences = {
   daily: gameStorage<string>('kulfi-daily-flame-v1'),
   crossword: gameStorage<string>('kulfi-crossword-flame-v1'),
@@ -22,7 +24,7 @@ export function Streak({ summary: { days, best }, scope }: Props) {
 
   return (
     <View accessible accessibilityLabel={label} style={styles.row}>
-      <StreakFlame size={daily ? 30 : 26} flame={selectedFlame(best, preference)} />
+      <StreakFlame size={daily ? headerStatusSize : 26} flame={selectedFlame(best, preference)} />
       <ThemedText themeColor="streakText" style={[styles.count, daily && styles.dailyCount]}>{days}</ThemedText>
     </View>
   );
@@ -30,6 +32,6 @@ export function Streak({ summary: { days, best }, scope }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  dailyCount: { fontSize: 22, lineHeight: 30 },
+  dailyCount: { fontSize: 22, lineHeight: headerStatusSize },
   count: { fontSize: 20, lineHeight: 26, fontWeight: '900', fontVariant: ['tabular-nums'] },
 });

@@ -19,7 +19,7 @@ const alternateIcons = Object.entries({
 // Retired selections resolve to the default artwork without removing an enabled launcher alias.
 const retiredIcons = ['Frost', 'Porcelain', 'Slate', 'Pearl', 'Orange', 'Green', 'Cloud', 'Dusk', 'Forest'].map((key) => ({
   name: 'JournalIcon' + key,
-  file: 'lifted-pebble.png',
+  file: 'miliyo-cloud.png',
   resource: defaultIcon.resource,
 }));
 const aliasName = (name) => '${applicationId}.' + name;

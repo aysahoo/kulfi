@@ -5,6 +5,8 @@ const navy = '#233546';
 const white = '#FFFFFF';
 
 export const Colors = {
+  cloudEdge: '#6359DB',
+  comimiInk: '#000000', comimiHeart: '#666666',
   berryText: berry,
   selectedText: '#076CA0',
   activeBlue: deepBlue,
@@ -20,6 +22,7 @@ export const Colors = {
   textSecondary: '#53697A',
   iconMuted: '#73899A',
   presenceOnline: '#00875A',
+  completedPuzzle: '#00875A',
   border: '#DCE6EC',
   line: '#CFDBE4',
   scrim: '#13232E88',
@@ -80,6 +83,8 @@ export type Palette = Readonly<Record<ThemeColor, string>>;
 export const DarkColors: Palette = {
   ...Colors,
   ...SheetColors,
+  cloudEdge: '#D8E0FF',
+  comimiInk: white, comimiHeart: '#AAAAAA',
   streakFlame: '#FF903C',
   streakText: '#FFB968',
   selectedText: SheetColors.accent,

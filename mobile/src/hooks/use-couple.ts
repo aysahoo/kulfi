@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import type { Couple } from '@/lib/couple';
+import { playerNames, type Couple } from '@/lib/couple';
 import { gameStorage } from '@/lib/game-storage';
 
 export const coupleStorage = gameStorage<Couple>('kulfi-couple-v1');
@@ -16,4 +16,8 @@ export function useCouple() {
   const [couple, setCouple] = useState(readCouple);
   useFocusEffect(useCallback(() => { setCouple(readCouple()); }, []));
   return couple;
+}
+
+export function usePlayerNames() {
+  return playerNames(useCouple());
 }

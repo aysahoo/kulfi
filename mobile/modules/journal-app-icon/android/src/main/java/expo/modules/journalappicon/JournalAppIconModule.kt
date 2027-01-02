@@ -91,7 +91,7 @@ class JournalAppIconModule : Module() {
       )
       val target = checkNotNull(defaultLauncher.targetActivity)
       val shortcut = ShortcutInfo.Builder(context, PHOTO_SHORTCUT_ID)
-        .setShortLabel("Kulfi")
+        .setShortLabel("Miliyo")
         .setIcon(Icon.createWithAdaptiveBitmap(bitmap))
         .setIntent(Intent(Intent.ACTION_VIEW).setClassName(context.packageName, target))
         .build()

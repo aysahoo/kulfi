@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 
 export function ProfileButton() {
   const press = useIconPress();
-  const firstName = 'Kulfi';
+  const firstName = 'Miliyo';
 
   return (
     <Pressable

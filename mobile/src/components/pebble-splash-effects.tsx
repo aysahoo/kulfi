@@ -4,7 +4,7 @@ import Animated, { interpolate, type SharedValue, useAnimatedProps, useAnimatedS
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Rect, Stop } from 'react-native-svg';
 
 import { Icon } from '@/components/icons';
-import { defaultSplash } from '@/components/splash-artwork';
+import { pebbleImage } from '@/components/splash-artwork';
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
@@ -93,7 +93,7 @@ export function PebbleShine({
     <Svg width={iconSize} height={iconSize} viewBox="0 0 100 100">
       <Defs>
         <Mask id={mask} x="0" y="0" width="100" height="100" maskUnits="userSpaceOnUse" maskType="alpha">
-          <SvgImage href={defaultSplash.image} width="100" height="100" />
+          <SvgImage href={pebbleImage} width="100" height="100" />
         </Mask>
         <LinearGradient id={gradient} x1="0%" y1="60%" x2="100%" y2="40%">
           <Stop offset="0" stopColor="#D9E8FF" stopOpacity="0" />

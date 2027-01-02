@@ -8,6 +8,7 @@ import Animated, {
   ReduceMotion,
   type SharedValue,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -16,10 +17,12 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { duration as logoDuration } from '@/components/comimi/motion';
+import { MiliyoSplash } from '@/components/launch-splash';
 import { GamePoster } from '@/components/game-poster';
 import { PebbleAssemblyArtwork, pebbleAssemblyDuration } from '@/components/pebble-assembly';
 import { PebbleShine, SplashSpark, type Spark } from '@/components/pebble-splash-effects';
-import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
+import { defaultSplash, pebbleImage, SplashArtwork } from '@/components/splash-artwork';
 import { tabStyles } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
 import { games } from '@/constants/games';
@@ -27,10 +30,11 @@ import { Spacing } from '@/constants/theme';
 import { themed, useTheme } from '@/hooks/use-theme';
 
 const animations = ['Color Wash', 'Soft Bloom'] as const;
+const miliyo = 'Miliyo';
 const logoShine = 'Logo Shine';
 const pebbleAssembly = 'Pebble Assembly';
 type ColorAnimation = typeof animations[number];
-type SplashAnimation = ColorAnimation | typeof logoShine | typeof pebbleAssembly;
+type SplashAnimation = ColorAnimation | typeof miliyo | typeof logoShine | typeof pebbleAssembly;
 
 const coral = '#FF957A';
 const lilac = '#AD7AFF';
@@ -58,8 +62,9 @@ export function SplashAnimationComparison({ iconScale }: { iconScale: number }) 
   const [fullScreen, setFullScreen] = useState<SplashAnimation | null>(null);
   const [fullScreenReplay, setFullScreenReplay] = useState(0);
   const [fullScreenReady, setFullScreenReady] = useState(false);
-  const blackPreview = fullScreen === logoShine || fullScreen === pebbleAssembly;
-  const modalTiming = fullScreen === pebbleAssembly ? assemblyPreviewTiming
+  const blackPreview = fullScreen === miliyo || fullScreen === logoShine || fullScreen === pebbleAssembly;
+  const modalTiming = fullScreen === miliyo ? { duration: logoDuration * 1000, delay: 0, linear: true }
+    : fullScreen === pebbleAssembly ? assemblyPreviewTiming
     : fullScreen === logoShine ? logoPreviewTiming : colorPreviewTiming;
   const reduceMotion = useReducedMotion();
   const comparisonProgress = useSplashProgress(replay, washReady && bloomReady, reduceMotion);
@@ -73,7 +78,7 @@ export function SplashAnimationComparison({ iconScale }: { iconScale: number }) 
 
   return (
     <View style={styles.section}>
-      {([pebbleAssembly, logoShine] as const).map((animation) => (
+      {([miliyo, pebbleAssembly, logoShine] as const).map((animation) => (
         <Pressable
           key={animation}
           accessibilityRole="button"
@@ -159,7 +164,7 @@ function useSplashProgress(
   replay: number,
   ready: boolean,
   reduceMotion: boolean,
-  { duration, delay } = colorPreviewTiming,
+  { duration, delay, linear }: { duration: number; delay: number; linear?: boolean } = colorPreviewTiming,
 ) {
   const progress = useSharedValue(0);
 
@@ -169,12 +174,12 @@ function useSplashProgress(
 
     progress.set(withDelay(delay, withTiming(1, {
       duration: reduceMotion ? 420 : duration,
-      easing: Easing.inOut(Easing.sin),
+      easing: linear ? Easing.linear : Easing.inOut(Easing.sin),
       reduceMotion: ReduceMotion.Never,
     }), ReduceMotion.Never));
 
     return () => cancelAnimation(progress);
-  }, [delay, duration, progress, ready, reduceMotion, replay]);
+  }, [delay, duration, linear, progress, ready, reduceMotion, replay]);
 
   return progress;
 }
@@ -200,7 +205,8 @@ function SplashAnimationPreview({
   const hasEntrance = animation === logoShine && !reduceMotion;
   const logoOnly = animation === logoShine || animation === pebbleAssembly;
   const wash = animation === 'Color Wash';
-  const ready = imageReady && width > 0 && height > 0;
+  const ready = animation === miliyo || (imageReady && width > 0 && height > 0);
+  const logoTime = useDerivedValue(() => reduceMotion ? logoDuration : progress.get() * logoDuration);
 
   useEffect(() => {
     if (ready) onReady(true);
@@ -242,6 +248,8 @@ function SplashAnimationPreview({
       ],
     };
   });
+  if (animation === miliyo) return <MiliyoSplash time={logoTime} />;
+
   return (
     <View
       pointerEvents="none"
@@ -291,7 +299,7 @@ function SplashAnimationPreview({
             ))}
             <Animated.View style={[styles.overlay, hasEntrance && entranceStyle]}>
               <SplashArtwork
-                image={defaultSplash.image}
+                image={pebbleImage}
                 backgroundColor="transparent"
                 iconSize={iconSize}
                 onImageSettled={() => setImageReady(true)}

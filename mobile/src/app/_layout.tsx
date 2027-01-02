@@ -9,7 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, useColorScheme, View } from 'react-native';
 
-import { LaunchSplash } from '@/components/launch-splash';
+import { LaunchSplash, LaunchVisible } from '@/components/launch-splash';
 import { stackBackAction } from '@/components/stack-header-actions';
 import { FontReady, ThemedText } from '@/components/themed-text';
 import { transparentStackBars } from '@/constants/navigation';
@@ -64,26 +64,28 @@ export default function RootLayout() {
     <AppearanceContext value={{ preference, select, dark }}>
       <QueryClientProvider client={client}>
         <FontReady value={loaded}>
-          <ThemeProvider value={theme}>
-            <StatusBar style={splash || dark ? 'light' : 'dark'} />
-            <View style={{ flex: 1 }} onLayout={() => setReady(true)} pointerEvents={splash ? 'none' : 'auto'}>
-              <Stack screenOptions={{
-                ...transparentStackBars, ...stackBackAction(colors.text), headerShadowVisible: false,
-                headerTitle: ({ children }) => <ThemedText type="pageTitle">{children}</ThemedText>,
-              }}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="couple" options={{ headerShown: false }} />
-                <Stack.Screen name="play/four" options={{ headerShown: false }} />
-                <Stack.Screen name="play/boxes" options={{ headerShown: false }} />
-                <Stack.Screen name="play/relay" options={{ headerShown: false }} />
-                <Stack.Screen name="play/crossword" options={{ headerShown: false }} />
-                <Stack.Screen name="icon-gallery" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
-                <Stack.Screen name="splash-lab" options={{ title: 'Splash Lab', headerTitleAlign: 'center', headerTransparent: false }} />
-                <Stack.Screen name="app-icon" options={{ headerShown: false, presentation: 'transparentModal', animation: 'none' }} />
-              </Stack>
-            </View>
-            {splash && <LaunchSplash ready={ready} onFinish={finish} />}
-          </ThemeProvider>
+          <LaunchVisible value={splash}>
+            <ThemeProvider value={theme}>
+              <StatusBar style={splash || dark ? 'light' : 'dark'} />
+              <View style={{ flex: 1 }} onLayout={() => setReady(true)} pointerEvents={splash ? 'none' : 'auto'}>
+                <Stack screenOptions={{
+                  ...transparentStackBars, ...stackBackAction(colors.text), headerShadowVisible: false,
+                  headerTitle: ({ children }) => <ThemedText type="pageTitle">{children}</ThemedText>,
+                }}>
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="couple" options={{ headerShown: false }} />
+                  <Stack.Screen name="play/four" options={{ headerShown: false }} />
+                  <Stack.Screen name="play/boxes" options={{ headerShown: false }} />
+                  <Stack.Screen name="play/relay" options={{ headerShown: false }} />
+                  <Stack.Screen name="play/crossword" options={{ headerShown: false }} />
+                  <Stack.Screen name="icon-gallery" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
+                  <Stack.Screen name="splash-lab" options={{ title: 'Splash Lab', headerTitleAlign: 'center', headerTransparent: false }} />
+                  <Stack.Screen name="app-icon" options={{ headerShown: false, presentation: 'transparentModal', animation: 'none' }} />
+                </Stack>
+              </View>
+              {splash && <LaunchSplash ready={ready} onFinish={finish} />}
+            </ThemeProvider>
+          </LaunchVisible>
         </FontReady>
       </QueryClientProvider>
     </AppearanceContext>

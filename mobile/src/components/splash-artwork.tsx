@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+export const pebbleImage = require('@/assets/images/splash-lifted-pebble.png') as number;
+
 export const defaultSplash = {
-  image: require('@/assets/images/splash-lifted-pebble.png') as number,
+  image: require('@/assets/app-icons/miliyo-cloud.png') as number,
   backgroundColor: '#000000',
   iconSize: 86,
 };

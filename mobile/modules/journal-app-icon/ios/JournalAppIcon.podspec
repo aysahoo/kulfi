@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name = 'JournalAppIcon'
   s.version = '1.0.0'
-  s.summary = 'Home Screen icon choices for Kulfi'
+  s.summary = 'Home Screen icon choices for Miliyo'
   s.description = s.summary
   s.license = { :type => 'UNLICENSED' }
   s.author = 'Memory Journal'

@@ -14,7 +14,7 @@ const config = z.object({
 function createAuth() {
   const env = config.parse(process.env);
   return betterAuth({
-    appName: "Kulfi",
+    appName: "Miliyo",
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(createDb(env.DATABASE_URL), { provider: "pg", schema }),

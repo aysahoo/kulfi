@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import Animated, {
   cancelAnimation, Easing, useAnimatedProps,
   useReducedMotion, useSharedValue, withRepeat, withTiming,
@@ -43,7 +43,7 @@ export function StreakFlame({ flame, size }: { flame: Flame; size: number }) {
   const inner = useAnimatedProps(() => ({ d: corePath(progress.get()) }));
 
   return (
-    <Svg width={size} height={size} viewBox="0 0 20 20" pointerEvents="none" accessible={false} aria-hidden>
+    <Svg width={size} height={size} viewBox="0 0 20 20" pointerEvents="none" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden>
       <AnimatedPath animatedProps={outer} fill={colors[flame.shell]} />
       <AnimatedPath animatedProps={inner} fill={colors[flame.core]} />
     </Svg>

@@ -1,17 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
+  cancelAnimation, Easing, type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import {
-  PebbleAssemblyArtwork, pebbleAssemblyDuration,
-} from '@/components/pebble-assembly';
+import { MiliyoArtwork } from '@/components/comimi/artwork';
+import { duration } from '@/components/comimi/motion';
+import { AppearanceContext } from '@/hooks/use-theme';
 import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
 import { appIconQueryOptions, getAppIconImage } from '@/lib/app-icons';
+
+export const LaunchVisible = createContext(false);
+
+export function MiliyoSplash({ time }: { time: SharedValue<number> }) {
+  const appearance = useContext(AppearanceContext);
+  const { width, height } = useWindowDimensions();
+  return (
+    <View style={styles.cover} accessible accessibilityLabel="Miliyo" accessibilityRole="image">
+      <AppearanceContext value={{ ...appearance, dark: true }}>
+        <MiliyoArtwork time={time} width={Math.min(310, width * 0.75, height * 1.5)} />
+      </AppearanceContext>
+    </View>
+  );
+}
 
 export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: () => void }) {
   const icon = useQuery({ ...appIconQueryOptions, retry: false });
@@ -21,7 +35,7 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
   const [playbackFinished, setPlaybackFinished] = useState(false);
   const iconName = iconLookupTimedOut ? 'default' : icon.data?.name ?? (icon.isPending ? null : 'default');
   const reduceMotion = useReducedMotion();
-  const progress = useSharedValue(0);
+  const time = useSharedValue(reduceMotion ? duration : 0);
   const opacity = useSharedValue(1);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
@@ -34,7 +48,7 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
   }, [icon.isPending]);
 
   useEffect(() => {
-    if (!laidOut || !imageReady || iconName === null) return;
+    if (!laidOut || iconName === null || (iconName !== 'default' && !imageReady)) return;
     SplashScreen.hide();
 
     if (reduceMotion || iconName !== 'default') {
@@ -42,14 +56,14 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
       return () => clearTimeout(timer);
     }
 
-    progress.set(withTiming(1, {
-      duration: pebbleAssemblyDuration,
-      easing: Easing.inOut(Easing.sin),
+    time.set(withTiming(duration, {
+      duration: duration * 1000,
+      easing: Easing.linear,
     }, (finished) => {
       if (finished) scheduleOnRN(setPlaybackFinished, true);
     }));
-    return () => cancelAnimation(progress);
-  }, [iconName, imageReady, laidOut, progress, reduceMotion]);
+    return () => cancelAnimation(time);
+  }, [iconName, imageReady, laidOut, time, reduceMotion]);
 
   useEffect(() => {
     if (!ready || !playbackFinished) return;
@@ -67,14 +81,7 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
 
   return (
     <Animated.View style={[styles.cover, fadeStyle]} onLayout={() => setLaidOut(true)} accessibilityViewIsModal>
-      {iconName === 'default' && (
-        <PebbleAssemblyArtwork
-          iconSize={defaultSplash.iconSize}
-          progress={progress}
-          reduceMotion={reduceMotion}
-          onImageSettled={() => setImageReady(true)}
-        />
-      )}
+      {iconName === 'default' && <MiliyoSplash time={time} />}
       {iconName !== null && iconName !== 'default' && (
         <SplashArtwork
           image={getAppIconImage(iconName)}
@@ -88,5 +95,5 @@ export function LaunchSplash({ ready, onFinish }: { ready: boolean; onFinish: ()
 }
 
 const styles = StyleSheet.create({
-  cover: { ...StyleSheet.absoluteFill, backgroundColor: defaultSplash.backgroundColor },
+  cover: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: defaultSplash.backgroundColor },
 });

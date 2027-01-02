@@ -3,7 +3,7 @@ import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 export const appIcons = [
-  { name: 'default', label: 'Lifted Pebble (Default)', image: require('@/assets/app-icons/lifted-pebble.png') },
+  { name: 'default', label: 'Purple Cloud (Default)', image: require('@/assets/app-icons/miliyo-cloud.png') },
   { name: 'JournalIconPink', label: 'Coral Pebble', image: require('@/assets/app-icons/coral-pebble.png') },
   { name: 'JournalIconBlue', label: 'Sky Pebble', image: require('@/assets/app-icons/sky-pebble.png') },
   { name: 'JournalIconPurple', label: 'Lilac Pebble', image: require('@/assets/app-icons/lilac-pebble.png') },

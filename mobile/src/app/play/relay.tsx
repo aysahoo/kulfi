@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
+import { GamePause } from '@/components/game-pause';
+import { usePlayerNames } from '@/hooks/use-couple';
+import { useGamePause } from '@/hooks/use-game-pause';
 import { GameHeader } from '@/components/game-header';
 import { LetterTile } from '@/components/letter-tile';
 import { RaisedButton } from '@/components/raised-button';
@@ -19,11 +21,6 @@ import { relayStorage as storage } from '@/lib/relay/storage';
 import { dictionary } from '@/lib/relay/dictionary';
 import { ended, limit, restoreRelay, score, submit, words, type Mark, type Relay } from '@/lib/relay/engine';
 
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
-}
-
 export default function WordRelay() {
   const { date } = usePuzzleDay();
   return <DailyRelay key={date} date={date} />;
@@ -31,6 +28,7 @@ export default function WordRelay() {
 
 function DailyRelay({ date }: { date: string }) {
   const colors = useTheme();
+  const names = usePlayerNames();
   const players = usePlayers();
   const styles = useStyles();
   const clues = useClues();
@@ -48,7 +46,11 @@ function DailyRelay({ date }: { date: string }) {
   const { answer, draft, guesses: list, starter } = game;
   const done = ended(list, answer);
   const won = list.includes(answer);
-  const player = (starter - 1 + list.length) % 2 + 1;
+  const player = (starter - 1 + list.length) % 2 === 0 ? 1 : 2;
+  const turnLabel = `${names[player]}’s turn`;
+  const pause = useGamePause(!done && (list.length > 0 || draft.length > 0), () => {
+    if (!done) storage.save({ ...game, guesses: [], draft: '' });
+  });
   const hints: Record<string, typeof clues[Mark]> = {};
   const rows = list.map(word => {
     const marks = score(word, answer);
@@ -82,25 +84,25 @@ function DailyRelay({ date }: { date: string }) {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.container}>
-        <GameHeader title="Word Relay" onBack={leave} />
+        <GameHeader title="Word Relay" onBack={pause.back} />
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compact]}>
           {!done && (
             <ThemedText type="button" accessibilityLiveRegion="polite"
-              style={[styles.center, { color: message ? colors.error : players[player === 1 ? 1 : 2].ink }]}>
-              {message || `Player ${player}’s turn`}
+              style={[styles.center, { color: message ? colors.error : players[player].ink }]}>
+              {message || turnLabel}
             </ThemedText>
           )}
           <View style={[styles.board, { gap }, !done && styles.playArea]}>
             {Array.from({ length: done ? list.length : limit }, (_, row) => {
               const current = row === list.length;
               const word = list[row] ?? (current ? draft : '');
-              const owner = (starter - 1 + row) % 2 + 1;
+              const owner = (starter - 1 + row) % 2 === 0 ? 1 : 2;
               const description = Array.from(word, (letter, i) =>
                 rows[row] ? `${letter} ${clues[rows[row][i]].label}` : letter).join(', ');
               return (
                 <View key={row} style={[styles.row, { gap }]} accessible={!!word || current}
-                  accessibilityLabel={`Guess ${row + 1} of ${limit}, Player ${owner}, ${description || 'blank'}`}>
+                  accessibilityLabel={`Guess ${row + 1} of ${limit}, ${names[owner]}, ${description || 'blank'}`}>
                   {Array.from({ length: 5 }, (_, i) => {
                     const clue = rows[row] && clues[rows[row][i]];
                     const cursor = current && i === draft.length;
@@ -133,7 +135,7 @@ function DailyRelay({ date }: { date: string }) {
                 )}
               </View>
               <ThemedText type="small" style={styles.center} themeColor="textSecondary">New word tomorrow</ThemedText>
-              <RaisedButton label="Back to games" onPress={leave} />
+              <RaisedButton label="Back to games" onPress={pause.leave} />
             </Animated.View>
           ) : (
             <View style={[styles.controls, compact && styles.tightControls]}>
@@ -148,6 +150,7 @@ function DailyRelay({ date }: { date: string }) {
           )}
         </ScrollView>
       </View>
+      <GamePause pause={pause} turn={turnLabel} player={player} />
     </SafeAreaView>
   );
 }

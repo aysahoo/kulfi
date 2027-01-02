@@ -4,7 +4,7 @@ import Animated, { interpolate, type SharedValue, useAnimatedProps, useAnimatedS
 import Svg, { Defs, G, Image as SvgImage, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { PebbleShine, SplashSpark, type Spark } from '@/components/pebble-splash-effects';
-import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
+import { pebbleImage, SplashArtwork } from '@/components/splash-artwork';
 
 export const pebbleAssemblyDuration = 1850;
 const pebbleAssemblyDocked = 0.47;
@@ -65,7 +65,7 @@ export function PebbleAssemblyArtwork({
       <Animated.View style={[StyleSheet.absoluteFill, !reduceMotion && turnStyle]}>
         <Animated.View style={[StyleSheet.absoluteFill, !reduceMotion && markStyle]}>
           <SplashArtwork
-            image={defaultSplash.image}
+            image={pebbleImage}
             backgroundColor="transparent"
             iconSize={iconSize}
             onImageSettled={onImageSettled}
@@ -112,7 +112,7 @@ function PebbleAssembly({ iconSize, progress }: AssemblyProps) {
           <Svg width={iconSize} height={iconSize} viewBox="0 0 100 100">
             <Defs>
               <Mask id={mask} x="0" y="0" width="100" height="100" maskUnits="userSpaceOnUse" maskType="alpha">
-                <SvgImage href={defaultSplash.image} width="100" height="100" />
+                <SvgImage href={pebbleImage} width="100" height="100" />
               </Mask>
               {pieces.map(({ color, x, y }, index) => (
                 <RadialGradient

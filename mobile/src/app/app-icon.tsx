@@ -26,7 +26,7 @@ const dismissDuration = 190;
 const shortcutMessages: Partial<Record<PhotoShortcutResult, string>> = {
   requested: 'Confirm in your launcher to add the shortcut.',
   updated: 'Photo shortcut updated.',
-  'requires-build': 'A native Kulfi build is required.',
+  'requires-build': 'A native Miliyo build is required.',
   unsupported: 'Your launcher doesn’t support pinned shortcuts.',
 };
 
