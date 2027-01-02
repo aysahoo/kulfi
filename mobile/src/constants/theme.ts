@@ -2,17 +2,6 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Subora = {
-  night: '#090909',
-  mist: '#D1D1D1',
-  snow: '#FAFAFA',
-  signal: '#00A0FE',
-  signalLift: '#6BC8FF',
-  signalDeep: '#0088E0',
-  blueSoft: '#3DB4FF',
-  blueDark: '#0080D1',
-} as const;
-
 export { Colors, DarkColors, SheetColors, type Palette, type ThemeColor } from './palette';
 
 export const Fonts = Platform.select({

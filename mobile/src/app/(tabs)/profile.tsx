@@ -2,18 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useContext, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 
 import { NavigationRow } from '@/components/app-settings';
 import { Icon } from '@/components/icons';
-import { ProfileAvatar } from '@/components/profile-avatar';
+import { PartnerAvatar, ProfileAvatar } from '@/components/profile-avatar';
 import { TabScreen } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useCouple } from '@/hooks/use-couple';
+import { usePartnerPresence } from '@/hooks/use-partner-presence';
 import { AppearanceContext, themed, useTheme } from '@/hooks/use-theme';
 import { appIconQueryOptions, getAppIconImage, supportsAppIconPlatform } from '@/lib/app-icons';
 
 export default function Profile() {
+  const { first, second } = useCouple();
+  const { online, setPreviewOnline } = usePartnerPresence();
   const { preference, select } = useContext(AppearanceContext);
   const [showDeveloper, setShowDeveloper] = useState(false);
   const colors = useTheme();
@@ -31,7 +35,7 @@ export default function Profile() {
           <View style={[styles.person, !stacked && styles.column]}>
             <ProfileAvatar size={size} framed={false} />
             <View>
-              <ThemedText type="button" style={styles.name}>Kulfi</ThemedText>
+              <ThemedText type="button" style={styles.name}>{first || 'Kulfi'}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>You</ThemedText>
             </View>
           </View>
@@ -40,17 +44,19 @@ export default function Profile() {
               <Icon name="heart" variant="filled" color={colors.heart} size={24} />
             </View>
           )}
-          <View style={[styles.person, !stacked && styles.column]} accessible accessibilityRole="button"
-            accessibilityState={{ disabled: true }} accessibilityLabel="Invite your partner, coming soon">
-            <View style={[styles.inviteAvatar, { width: size, height: size, borderRadius: size / 2 }]}>
-              <Icon name="account" variant="filled" size={size * 0.54} color={colors.onSecondaryButton} />
-            </View>
+          <View style={[styles.person, !stacked && styles.column]} accessible>
+            <PartnerAvatar size={size} />
             <View>
-              <ThemedText type="button" themeColor="textSecondary" style={styles.name}>Partner</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>Coming soon</ThemedText>
+              <ThemedText type="button" style={styles.name}>{second || 'Partner'}</ThemedText>
+              {online !== null && (
+                <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>
+                  {online ? 'Online' : 'Offline'}
+                </ThemedText>
+              )}
             </View>
           </View>
         </View>
+        <NavigationRow plain icon="heart" title="Names & anniversary" onPress={() => router.push('/couple')} />
         <View style={styles.section}>
           <ThemedText accessibilityRole="header" type="pageTitle">Appearance</ThemedText>
           <View accessibilityRole="radiogroup" accessibilityLabel="Appearance"
@@ -85,6 +91,11 @@ export default function Profile() {
             </Pressable>
             {showDeveloper && (
               <>
+                <View style={styles.disclosure}>
+                  <ThemedText type="button" style={styles.previewLabel}>Preview partner online</ThemedText>
+                  <Switch accessibilityLabel="Preview partner online" value={online === true}
+                    onValueChange={setPreviewOnline} hitSlop={8} />
+                </View>
                 <NavigationRow plain icon="gallery" title="Icon gallery" onPress={() => router.push('/icon-gallery')} />
                 <NavigationRow plain icon="play" title="Splash Lab" onPress={() => router.push('/splash-lab')} />
               </>
@@ -107,10 +118,7 @@ const useStyles = themed(colors => StyleSheet.create({
   column: { flex: 1, maxWidth: 160 },
   name: { textAlign: 'center', fontWeight: '900' },
   caption: { textAlign: 'center' },
-  inviteAvatar: {
-    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed',
-    borderColor: colors.secondaryButtonEdge,
-  },
+  previewLabel: { flexShrink: 1, marginRight: 12 },
   options: { flexDirection: 'row', padding: 4, gap: 2, borderRadius: 16, backgroundColor: colors.backgroundElement },
   stackedOptions: { flexDirection: 'column' },
   equalWidth: { flex: 1 },

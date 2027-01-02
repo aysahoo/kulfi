@@ -17,7 +17,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { GamePoster } from '@/components/game-poster';
-import { Icon } from '@/components/icons';
 import { PebbleAssemblyArtwork, pebbleAssemblyDuration } from '@/components/pebble-assembly';
 import { PebbleShine, SplashSpark, type Spark } from '@/components/pebble-splash-effects';
 import { defaultSplash, SplashArtwork } from '@/components/splash-artwork';
@@ -195,7 +194,6 @@ function SplashAnimationPreview({
   onReady: (ready: boolean) => void;
   fullScreen?: boolean;
 }) {
-  const colors = useTheme();
   const styles = useStyles();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [imageReady, setImageReady] = useState(false);
@@ -259,7 +257,6 @@ function SplashAnimationPreview({
               transform: [{ scale: width / 390 }] }]}>
             <View style={tabStyles.actions}>
               <ThemedText style={tabStyles.title}>Games</ThemedText>
-              <View style={styles.search}><Icon name="search" color={colors.accent} /></View>
             </View>
             <View style={[tabStyles.results, tabStyles.grid]}>
               {games.map(game => (
@@ -368,10 +365,6 @@ const useStyles = themed(colors => StyleSheet.create({
   phone: { aspectRatio: 390 / 844, borderRadius: 20, overflow: 'hidden' },
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   black: { backgroundColor: defaultSplash.backgroundColor },
-  search: {
-    width: 46, height: 48, borderWidth: 2, borderBottomWidth: 6, borderColor: colors.border,
-    borderRadius: 16, alignItems: 'center', justifyContent: 'center',
-  },
   overlay: { ...StyleSheet.absoluteFill },
   shine: { alignItems: 'center', justifyContent: 'center' },
   splash: { backgroundColor: '#141516' },

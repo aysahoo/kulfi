@@ -14,18 +14,15 @@ import { iconTiming } from '@/components/icons/motion';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { WinConfetti } from '@/components/win-confetti';
-import { themed, useTheme } from '@/hooks/use-theme';
+import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
 import {
   boardLayout, boxes, dotRadius, draw, edges, gutter, newMatch, overhang,
   position, rematch, restoreMatch, size, type Match, type Player,
 } from '@/lib/boxes';
+import { finishGame } from '@/lib/play-streak';
 import { gameStorage } from '@/lib/game-storage';
 
 const storage = gameStorage<Match>('kulfi-boxes-v1');
-const usePlayers = themed(colors => ({
-  1: { icon: 'heart', color: colors.primary, tint: colors.primaryTint, fill: colors.button, ink: colors.berryText },
-  2: { icon: 'star', color: colors.sky, tint: colors.backgroundSelected, fill: colors.activeBlue, ink: colors.selectedText },
-} as const));
 const dots = Array.from({ length: (size + 1) ** 2 }, (_, i) => ({
   row: Math.floor(i / (size + 1)), col: i % (size + 1),
 }));
@@ -96,7 +93,7 @@ function Board({ state, play, layout, celebrate }: {
               <Animated.View entering={reduced ? undefined : FadeIn.duration(145)}
                 style={[styles.claim, { backgroundColor: player.tint }]}>
                 <Animated.View entering={reduced ? undefined : capture}>
-                  <Icon name={player.icon} variant="filled" color={player.color} size={boxSide * 0.64} />
+                  <Icon name={player.icon} variant="filled" color={player.ink} size={boxSide * 0.64} />
                 </Animated.View>
               </Animated.View>
             )}
@@ -171,6 +168,7 @@ export default function DotsAndBoxes() {
     const next = draw(match, id);
     if (next === match) return;
     commit(next);
+    if (next.moves.length === edges.length) finishGame();
     if (Platform.OS !== 'web') {
       const feedback = position(next).earned
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.selectionAsync();

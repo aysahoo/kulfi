@@ -12,6 +12,7 @@ import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
 import { SettingsSheet, SettingsSheetHeader } from '@/components/settings-sheet';
 import { ThemedText } from '@/components/themed-text';
+import { SheetOverlays } from '@/constants/palette';
 import { SheetColors, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { appIcon, appIconQueryOptions, appIcons, setAppIconSelection, type IconName } from '@/lib/app-icons';
@@ -162,7 +163,7 @@ export default function AppIconScreen() {
                 <Image source={image} style={styles.preview} contentFit="cover" accessible={false} />
                 {changeIcon.isPending && changeIcon.variables === name && (
                   <View style={styles.pending}>
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color={SheetOverlays.spinner} />
                   </View>
                 )}
               </View>
@@ -198,7 +199,7 @@ export default function AppIconScreen() {
             <View style={[styles.tile, styles.customTile, { backgroundColor: theme.backgroundSelected }]}>
               {customPhoto && <Image source={customPhoto} style={styles.preview} contentFit="cover" accessible={false} />}
               {photoShortcut.isPending ? (
-                <View style={styles.pending}><ActivityIndicator color="#fff" /></View>
+                <View style={styles.pending}><ActivityIndicator color={SheetOverlays.spinner} /></View>
               ) : (
                 <View style={customPhoto ? [styles.customBadge, { backgroundColor: theme.backgroundSelected }] : undefined}>
                   <Icon name="add" size={customPhoto ? 12 : 24} color={theme.text} />
@@ -280,7 +281,7 @@ export default function AppIconScreen() {
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: SheetOverlays.backdrop },
   sheet: {
     width: '100%',
     maxWidth: 640,
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
   preview: { ...StyleSheet.absoluteFill },
   pressed: { transform: [{ scale: 0.94 }] },
   selectionMarker: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  pending: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.35)', alignItems: 'center', justifyContent: 'center' },
+  pending: { ...StyleSheet.absoluteFill, backgroundColor: SheetOverlays.pendingOverlay, alignItems: 'center', justifyContent: 'center' },
   steps: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, gap: Spacing.one },
   openShortcuts: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
 });

@@ -15,16 +15,13 @@ import { iconShapes } from '@/components/icons/shapes';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { WinConfetti } from '@/components/win-confetti';
-import { themed, useTheme } from '@/hooks/use-theme';
+import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
 import { columns, drop, newMatch, position, rematch, restoreMatch, rows, type Match, type Player } from '@/lib/four';
+import { finishGame } from '@/lib/play-streak';
 import { dropMotion, nextRelease } from '@/lib/four-motion';
 import { gameStorage } from '@/lib/game-storage';
 
 const storage = gameStorage<Match>('kulfi-four-v1');
-const usePlayers = themed(colors => ({
-  1: { icon: 'heart', color: colors.primary, ink: colors.onSecondaryButton },
-  2: { icon: 'star', color: colors.sky, ink: colors.accent },
-} as const));
 const pieceGap = 8;
 const topDown = Array.from({ length: rows }, (_, i) => rows - i - 1);
 
@@ -75,7 +72,7 @@ function WinningLine({ side, padding, player, winning, last, animate }: {
             stroke={color} strokeWidth={size} strokeLinecap="round" />
         ))}
         {cells.map(index => (
-          <Path key={index} d={iconShapes[icon].filled} fill={colors.onButton}
+          <Path key={index} d={iconShapes[icon].filled} fill={colors.onPiece}
             transform={`translate(${x(index) - symbol / 2} ${y(index) - symbol / 2}) scale(${symbol / 20})`} />
         ))}
       </Svg>
@@ -93,7 +90,7 @@ function Piece({ player, size }: { player: Player; size: number }) {
   const { color, icon } = players[player];
   return (
     <View style={[styles.piece, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
-      <Icon name={icon} variant="filled" color={colors.onButton} size={size * 0.65} />
+      <Icon name={icon} variant="filled" color={colors.onPiece} size={size * 0.65} />
     </View>
   );
 }
@@ -182,6 +179,7 @@ export default function FourInARow() {
     const next = drop(current.current, col);
     if (next === current.current) return;
     const result = position(next);
+    if (result.finished) finishGame();
     const won = !!result.winner;
     if (reduced) {
       commit(next);

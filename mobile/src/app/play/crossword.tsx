@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CrosswordCompletion } from '@/components/crossword/crossword-completion';
@@ -10,28 +10,13 @@ import { CrosswordKeyboard } from '@/components/crossword/crossword-keyboard';
 import { GameHeader } from '@/components/game-header';
 import { Icon } from '@/components/icons';
 import { IconButton } from '@/components/icons/icon-button';
-import { iconTiming } from '@/components/icons/motion';
+import { ProgressBar } from '@/components/progress-bar';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
-import { themed, useTheme } from '@/hooks/use-theme';
+import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
 import { useCrossword, usePuzzleDay } from '@/hooks/use-crossword';
-import { formatTime } from '@/lib/crossword/daily';
+import { formatTime, streakSummary } from '@/lib/crossword/daily';
 import { formatEntryDate } from '@/lib/format';
-
-function WordProgress({ count, total }: { count: number; total: number }) {
-  const styles = useStyles();
-  const percent = useSharedValue(count * 100 / total);
-  useEffect(() => {
-    percent.set(withTiming(count * 100 / total, iconTiming(320)));
-  }, [count, total, percent]);
-  const fill = useAnimatedStyle(() => ({ width: `${percent.get()}%` }));
-  return (
-    <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel="Words solved"
-      accessibilityValue={{ min: 0, max: total, now: count }}>
-      <Animated.View style={[styles.fill, fill]}><View style={styles.glint} /></Animated.View>
-    </View>
-  );
-}
 
 function exitGame() {
   if (router.canGoBack()) router.back();
@@ -45,8 +30,9 @@ export default function Crossword() {
 
 function DailyCrossword({ date, running }: { date: string; running: boolean }) {
   const colors = useTheme();
+  const players = usePlayers();
   const styles = useStyles();
-  const { board, game, puzzle, act, locked, solved, complete, seconds, streak, temporary } = useCrossword(date, running);
+  const { board, game, puzzle, act, locked, solved, complete, seconds, record, temporary } = useCrossword(date, running);
   const [hintsOpen, setHintsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -79,7 +65,8 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
           <View style={styles.status}>
             <View style={styles.meta}>
               <ThemedText type="smallBold" themeColor="textSecondary" style={styles.clock}>{formatTime(seconds)}</ThemedText>
-              <ThemedText type="button" themeColor="accent" accessibilityLiveRegion="polite" style={styles.center}>
+              <ThemedText type="button" accessibilityLiveRegion="polite"
+                style={[styles.center, { color: players[game.partner === 1 ? 1 : 2].ink }]}>
                 {`Player ${game.partner}’s turn`}
               </ThemedText>
               <ThemedText type="smallBold" themeColor="textSecondary" style={styles.count}
@@ -87,14 +74,14 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
                 {solved.length} / {board.words.length}
               </ThemedText>
             </View>
-            <WordProgress count={solved.length} total={board.words.length} />
+            <ProgressBar label="Words solved" count={solved.length} total={board.words.length} />
           </View>
         )}
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compactContent]} showsVerticalScrollIndicator={false}>
           {complete ? (
             <CrosswordCompletion seconds={seconds} words={board.words.length} hints={game.hints}
-              streak={streak} prompt={puzzle.prompt} finish={exitGame} />
+              summary={streakSummary(record, date)} prompt={puzzle.prompt} finish={exitGame} />
           ) : (
             <>
               <View style={styles.board}>
@@ -104,7 +91,7 @@ function DailyCrossword({ date, running }: { date: string; running: boolean }) {
                 <View style={[styles.clue, compact && styles.compactClue, !!feedback && (mistakes ? styles.retry : styles.correct)]}>
                   <IconButton name="back" label="Previous clue" color={colors.text} onPress={() => act({ type: 'move', delta: -1 })} />
                   <View style={styles.flex} accessibilityLiveRegion="polite">
-                    <ThemedText type="smallBold" style={[styles.center, styles.blue, !!feedback && { color: mistakes ? colors.error : colors.success }]}>
+                    <ThemedText type="smallBold" style={[styles.center, styles.clueLabel, !!feedback && { color: mistakes ? colors.error : colors.success }]}>
                       {entry.number} {entry.direction}{feedback ? ` · ${feedback}` : ''}
                     </ThemedText>
                     <ThemedText type="button" style={styles.center}>{entry.clue}</ThemedText>
@@ -140,12 +127,9 @@ const useStyles = themed(colors => StyleSheet.create({
   container: { width: '100%', maxWidth: 520, alignSelf: 'center', flex: 1 },
   flex: { flex: 1 },
   center: { textAlign: 'center', flexShrink: 1 },
-  blue: { color: colors.accent },
+  clueLabel: { color: colors.accent },
   retry: { backgroundColor: colors.errorTint },
   correct: { backgroundColor: colors.successTint },
-  track: { height: 16, backgroundColor: colors.border, borderRadius: 8 },
-  fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 8, overflow: 'hidden' },
-  glint: { marginHorizontal: 8, marginTop: 4, borderRadius: 2, height: 4, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: 8 },
   compactContent: { gap: 4 },
   compactClue: { paddingVertical: 2, minHeight: 52 },

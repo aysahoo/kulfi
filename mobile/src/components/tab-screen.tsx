@@ -10,13 +10,14 @@ import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   title: string;
-  action: 'search' | 'close';
-  label: string;
-  onPress: () => void;
+  status?: ReactNode;
   children: ReactNode;
-};
+} & (
+  | { action: 'close'; label: string; onPress: () => void }
+  | { action?: never; label?: never; onPress?: never }
+);
 
-export function TabScreen({ title, action, label, onPress, children }: Props) {
+export function TabScreen({ title, status, action, label, onPress, children }: Props) {
   const colors = useTheme();
   const { height } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -27,10 +28,15 @@ export function TabScreen({ title, action, label, onPress, children }: Props) {
       <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled"
         contentContainerStyle={[tabStyles.list, height < 720 && tabStyles.compact]}>
         <View style={tabStyles.actions}>
-          <ThemedText accessibilityRole="header" style={tabStyles.title}>{title}</ThemedText>
-          <RaisedButton compact secondary label={label} onPress={onPress}>
-            <Icon name={action} color={colors.accent} strokeWidth={2.4} />
-          </RaisedButton>
+          <View style={tabStyles.heading}>
+            <ThemedText accessibilityRole="header" style={tabStyles.title}>{title}</ThemedText>
+            {status}
+          </View>
+          {action && (
+            <RaisedButton compact secondary label={label} onPress={onPress}>
+              <Icon name={action} color={colors.accent} strokeWidth={2.4} />
+            </RaisedButton>
+          )}
         </View>
         {children}
       </ScrollView>
@@ -45,6 +51,7 @@ export const tabStyles = StyleSheet.create({
   results: { marginTop: 6, rowGap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   tile: { width: '50%', paddingHorizontal: 6 },
-  actions: { flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'space-between' },
+  actions: { flexDirection: 'row', gap: 16, alignItems: 'center', justifyContent: 'space-between' },
+  heading: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   title: { flexShrink: 1, fontSize: 34, lineHeight: 40, fontWeight: '900', letterSpacing: -0.8 },
 });

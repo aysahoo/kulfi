@@ -11,14 +11,13 @@ import { LetterTile } from '@/components/letter-tile';
 import { RaisedButton } from '@/components/raised-button';
 import { ThemedText } from '@/components/themed-text';
 import { useClues } from '@/constants/relay';
-import { themed, useTheme } from '@/hooks/use-theme';
+import { themed, usePlayers, useTheme } from '@/hooks/use-theme';
 import { usePuzzleDay } from '@/hooks/use-crossword';
 import { dailyIndex } from '@/lib/crossword/daily';
-import { gameStorage } from '@/lib/game-storage';
+import { finishGame } from '@/lib/play-streak';
+import { relayStorage as storage } from '@/lib/relay/storage';
 import { dictionary } from '@/lib/relay/dictionary';
 import { ended, limit, restoreRelay, score, submit, words, type Mark, type Relay } from '@/lib/relay/engine';
-
-const storage = gameStorage<Relay>('kulfi-relay-v1');
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -32,6 +31,7 @@ export default function WordRelay() {
 
 function DailyRelay({ date }: { date: string }) {
   const colors = useTheme();
+  const players = usePlayers();
   const styles = useStyles();
   const clues = useClues();
   const reduced = useReducedMotion();
@@ -70,6 +70,7 @@ function DailyRelay({ date }: { date: string }) {
       return;
     }
     commit(next);
+    if (ended(next.guesses, next.answer)) finishGame(date);
     setMessage('');
     if (Platform.OS !== 'web') {
       const feedback = draft === answer
@@ -85,7 +86,8 @@ function DailyRelay({ date }: { date: string }) {
         {temporary && <ThemedText type="small" style={styles.center}>Progress will last for this session only.</ThemedText>}
         <ScrollView contentContainerStyle={[styles.content, compact && styles.compact]}>
           {!done && (
-            <ThemedText type="button" accessibilityLiveRegion="polite" themeColor={message ? 'error' : 'accent'} style={styles.center}>
+            <ThemedText type="button" accessibilityLiveRegion="polite"
+              style={[styles.center, { color: message ? colors.error : players[player === 1 ? 1 : 2].ink }]}>
               {message || `Player ${player}’s turn`}
             </ThemedText>
           )}
@@ -102,7 +104,7 @@ function DailyRelay({ date }: { date: string }) {
                   {Array.from({ length: 5 }, (_, i) => {
                     const clue = rows[row] && clues[rows[row][i]];
                     const cursor = current && i === draft.length;
-                    const edge = clue?.edge ?? (cursor ? colors.sky : current && word[i] ? colors.selectionEdge : colors.border);
+                    const edge = clue?.edge ?? (cursor ? colors.accent : current && word[i] ? colors.selectionEdge : colors.border);
                     const face = clue?.tile ?? (!current ? colors.backgroundElement :
                       word[i] || cursor ? colors.backgroundSelected : colors.background);
                     return (
@@ -121,7 +123,7 @@ function DailyRelay({ date }: { date: string }) {
               <View style={styles.result} accessible accessibilityLiveRegion="polite"
                 accessibilityLabel={won ? 'You solved it together!' : `Today’s word was ${answer}.`}>
                 {won ? (
-                  <ThemedText type="pageTitle" themeColor="success" style={styles.center}>You solved it together!</ThemedText>
+                  <ThemedText type="pageTitle" themeColor="berryText" style={styles.center}>You solved it together!</ThemedText>
                 ) : (
                   <>
                     <ThemedText type="smallBold" themeColor="textSecondary" style={styles.center}>Today’s word</ThemedText>

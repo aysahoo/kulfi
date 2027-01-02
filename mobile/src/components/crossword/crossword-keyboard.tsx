@@ -64,5 +64,5 @@ const useStyles = themed(colors => StyleSheet.create({
   },
   letter: { fontSize: 19, fontWeight: '900' },
   erase: { backgroundColor: colors.backgroundSelected },
-  pressed: { backgroundColor: colors.backgroundSelected, borderColor: colors.sky, transform: [{ translateY: 3 }] },
+  pressed: { backgroundColor: colors.backgroundSelected, borderColor: colors.accent, transform: [{ translateY: 3 }] },
 }));

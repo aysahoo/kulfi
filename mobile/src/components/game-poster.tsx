@@ -160,7 +160,9 @@ export function GamePoster({ title, kind }: { title: string; kind: keyof typeof 
         </Svg>
       </View>
       <Art />
-      <ThemedText type="pageTitle" style={[styles.title, width < 350 && styles.compactTitle, { textShadowColor: edge }]}>{title}</ThemedText>
+      <ThemedText type="pageTitle" style={[styles.title, width < 350 && styles.compactTitle, { textShadowColor: edge }]}>
+        {title === 'Crossword' ? 'Cross\u00adword' : title}
+      </ThemedText>
     </View>
   );
 }

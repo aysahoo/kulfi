@@ -7,6 +7,7 @@ import { dailyIndex, recordWin, restore } from '@/lib/crossword/daily';
 import { type Action, type Game, buildBoard, newGame, play, progress } from '@/lib/crossword/engine';
 import { puzzles } from '@/lib/crossword/puzzles';
 import { load, save } from '@/lib/crossword/storage';
+import { finishGame } from '@/lib/play-streak';
 import { todayISO } from '@/lib/format';
 
 export function usePuzzleDay() {
@@ -57,6 +58,10 @@ export function useCrossword(date: string, running: boolean) {
     return () => clearInterval(id);
   }, [running, status.complete]);
 
+  useEffect(() => {
+    if (status.complete) finishGame(date);
+  }, [date, status.complete]);
+
   const previousCount = useRef(status.solved.length);
   useEffect(() => {
     if (previousCount.current < status.solved.length && Platform.OS !== 'web') {
@@ -74,5 +79,5 @@ export function useCrossword(date: string, running: boolean) {
       return { ...prev, ...record, game: next };
     });
   }
-  return { ...data, ...status, puzzle, board, act, temporary };
+  return { ...data, ...status, record: data, puzzle, board, act, temporary };
 }

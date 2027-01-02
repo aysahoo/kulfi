@@ -72,6 +72,7 @@ export default function RootLayout() {
                 headerTitle: ({ children }) => <ThemedText type="pageTitle">{children}</ThemedText>,
               }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="couple" options={{ headerShown: false }} />
                 <Stack.Screen name="play/four" options={{ headerShown: false }} />
                 <Stack.Screen name="play/boxes" options={{ headerShown: false }} />
                 <Stack.Screen name="play/relay" options={{ headerShown: false }} />

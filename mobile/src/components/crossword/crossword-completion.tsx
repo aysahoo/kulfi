@@ -3,20 +3,21 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { Icon } from '@/components/icons';
 import { RaisedButton } from '@/components/raised-button';
+import { Streak } from '@/components/streak';
 import { ThemedText } from '@/components/themed-text';
 import { themed, useTheme } from '@/hooks/use-theme';
-import { formatTime } from '@/lib/crossword/daily';
+import { formatTime, type StreakSummary } from '@/lib/crossword/daily';
 
 type Props = {
   seconds: number;
   words: number;
   hints: number;
-  streak: number;
+  summary: StreakSummary;
   prompt: string;
   finish: () => void;
 };
 
-export function CrosswordCompletion({ seconds, words, hints, streak, prompt, finish }: Props) {
+export function CrosswordCompletion({ seconds, words, hints, summary, prompt, finish }: Props) {
   const colors = useTheme();
   const styles = useStyles();
   return (
@@ -26,7 +27,7 @@ export function CrosswordCompletion({ seconds, words, hints, streak, prompt, fin
         <Icon name="heart" color={colors.secondary} variant="filled" size={76} style={styles.right} />
       </Animated.View>
       <ThemedText type="subtitle" themeColor="berryText" accessibilityRole="header" style={styles.title}>You solved it together!</ThemedText>
-      <ThemedText type="button" style={styles.streak}>{streak} day{streak === 1 ? '' : 's'} in a row</ThemedText>
+      <Streak summary={summary} scope="crossword" />
       <View style={styles.stats}>
         {[[formatTime(seconds), 'Time'], [`${words}/${words}`, 'Words'], [hints, 'Hints']].map(([value, label]) => (
           <View key={label} style={styles.stat}>
@@ -51,7 +52,6 @@ const useStyles = themed(colors => StyleSheet.create({
   left: { position: 'absolute', transform: [{ rotate: '-14deg' }] },
   right: { position: 'absolute', right: 0, top: 12, transform: [{ rotate: '14deg' }] },
   title: { textAlign: 'center' },
-  streak: { color: colors.onGoldTint, backgroundColor: colors.goldTint, borderRadius: 14, paddingVertical: 6, paddingHorizontal: 14 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: 8, gap: 8, alignSelf: 'stretch' },
   stat: { flexGrow: 1, minWidth: 80, paddingHorizontal: 6, borderRadius: 16, borderWidth: 2, borderColor: colors.border, paddingVertical: 12, alignItems: 'center', gap: 2 },
   prompt: { marginBottom: 12, backgroundColor: colors.primaryTint, alignSelf: 'stretch', padding: 20, borderRadius: 24, gap: 8 },

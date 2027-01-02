@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Colors } from '@/constants/theme';
+import { themed } from '@/hooks/use-theme';
 
 import { Icon, type IconProps } from './icon';
 import { useIconPress } from './motion';
@@ -17,6 +17,7 @@ export function IconButton({
   label, onPress, disabled, backgroundColor, ...icon
 }: IconButtonProps) {
   const press = useIconPress();
+  const styles = useStyles();
 
   return (
     <Pressable
@@ -34,8 +35,8 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
   button: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  pressed: { backgroundColor: Colors.sky + '32' },
+  pressed: { backgroundColor: colors.backgroundSelected },
   disabled: { opacity: 0.45 },
-});
+}));

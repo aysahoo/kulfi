@@ -69,7 +69,7 @@ export function GameTabBar({ state, descriptors, emitter, navigateToTab, insets 
       </View>
       {state.routes.map((route, index) => {
         if (route.name !== 'index' && route.name !== 'profile') return null;
-        const selected = state.index === index || (route.name === 'index' && state.routes[state.index].name === 'search');
+        const selected = state.index === index;
         return (
           <Tab
             key={route.key}

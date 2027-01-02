@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { Colors, DarkColors, type Palette } from '@/constants/theme';
+import { Colors, DarkColors, playerStyles, type Palette } from '@/constants/palette';
 
 export type AppearancePreference = 'system' | 'light' | 'dark';
 export const AppearanceContext = createContext<{
@@ -25,3 +25,5 @@ export function themed<T>(build: (colors: Palette) => T) {
     return useContext(AppearanceContext).dark ? dark : light;
   };
 }
+
+export const usePlayers = themed(playerStyles);

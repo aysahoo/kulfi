@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { dailyIndex, formatTime, recordWin, restore } from '../src/lib/crossword/daily.ts';
+import { activeStreak, dailyIndex, formatTime, recordWin, restore, streakSummary } from '../src/lib/crossword/daily.ts';
 import { buildBoard, newGame, play, progress } from '../src/lib/crossword/engine.ts';
 import { puzzles } from '../src/lib/crossword/puzzles.ts';
 
@@ -115,4 +115,59 @@ test('a revealed crossing can still switch between unfinished entries', () => {
   const switched = play(board, game, { type: 'select', cell: 0 });
   assert.equal(board.words[switched.word].direction, 'Down');
   assert.equal(switched.cell, 5);
+});
+
+test('daily play streak spans games, survives until midnight and expires after a gap', () => {
+  const first = recordWin({ lastWin: '', streak: 0 }, '2028-02-28');
+  const repeated = recordWin(first, '2028-02-28');
+  assert.equal(activeStreak(repeated, '2028-02-28'), 1);
+  assert.equal(activeStreak(repeated, '2028-02-29'), 1);
+  const second = recordWin(repeated, '2028-02-29');
+  assert.equal(activeStreak(second, '2028-03-01'), 2);
+  assert.equal(activeStreak(second, '2028-03-02'), 0);
+  assert.equal(activeStreak(recordWin(second, '2028-03-02'), '2028-03-02'), 1);
+});
+
+test('legacy streaks recover recorded days across a year boundary without claiming today', () => {
+  const record = { lastWin: '2026-12-31', streak: 3 };
+  const summary = streakSummary(record, '2027-01-01');
+  assert.equal(summary.days, 3);
+  assert.equal(summary.best, 3);
+  assert.equal(summary.done, false);
+  assert.equal(summary.week[0].date, '2026-12-28');
+  assert.equal(summary.week[4].today, true);
+  assert.deepEqual(summary.week.map(day => day.done), [false, true, true, true, false, false, false]);
+  assert.equal(summary.week.filter(day => day.upcoming).length, 2);
+});
+
+test('a missed day preserves earlier checks and personal best on save and resume', () => {
+  const prior = { lastWin: '2028-02-29', streak: 5 };
+  const next = recordWin(prior, '2028-03-02');
+  const game = newGame(board);
+  const save = JSON.parse(JSON.stringify({ ...next, date: next.lastWin, seconds: 0, game }));
+  const restored = restore(board, '2028-03-03', game, save);
+  const summary = streakSummary(restored, '2028-03-03');
+  assert.equal(summary.best, 5);
+  assert.equal(summary.days, 1);
+  assert.equal(summary.done, false);
+  assert.deepEqual(summary.week.filter(day => day.done).map(day => day.date),
+    ['2028-02-28', '2028-02-29', '2028-03-02']);
+  const monday = recordWin(restored, '2028-03-06');
+  assert.deepEqual(monday.recent, ['2028-03-06']);
+  assert.equal(monday.best, 5);
+});
+
+test('daily and crossword histories stay independent and repeat wins count once', () => {
+  const empty = { lastWin: '', streak: 0 };
+  const date = '2027-01-04';
+  const crossword = recordWin(empty, date);
+  const daily = recordWin(crossword, '2027-01-05');
+  assert.equal(streakSummary(empty, date).best, 0);
+  assert.equal(streakSummary(crossword, '2027-01-05').done, false);
+  assert.equal(streakSummary(daily, '2027-01-05').done, true);
+  assert.equal(daily.best, 2);
+  assert.equal(crossword.best, 1);
+  assert.deepEqual(recordWin(daily, '2027-01-05').recent, [date, '2027-01-05']);
+  assert.equal(streakSummary(daily, '2027-01-07').days, 0);
+  assert.equal(streakSummary(daily, '2027-01-07').best, 2);
 });

@@ -1,8 +1,9 @@
 import { copyPath } from './copy-path';
+import { corePath, flamePath } from './flame-path';
 import { iconTokens } from './icon-tokens';
 import { scanCorners, scanDetails } from './scan-path';
 
-type Shape = { outline: string; filled?: string; dots?: string };
+export type Shape = { outline: string; filled?: string; dots?: string };
 
 const { opticalInset: inset, canvas, outerRadius, innerRadius, strokeWidth, minGap } = iconTokens;
 const edge = inset + strokeWidth / 2;
@@ -74,6 +75,10 @@ export const iconShapes = {
     dots: 'M10 3h3.5Q17 3 17 6.5V10h-7ZM3 10h7v7H6.5Q3 17 3 13.5Z',
   },
   backspace: { outline: 'M7.5 4.5h7Q17 4.5 17 7v6q0 2.5-2.5 2.5h-7L3 10Zm1.5 3.4 4.2 4.2m0-4.2L9 12.1' },
+  flame: {
+    outline: 'M10 17a6 6 0 0 1-6-6c0-2 1-3.5 2.4-5 .1 1.5.7 2.3 1.4 2.7C9.6 7 10 5 9.7 3c3.7 1.7 6.3 4.7 6.3 8a6 6 0 0 1-6 6Z',
+    filled: flamePath(0) + corePath(0),
+  },
   heart: { outline: heart, filled: heartFill },
   calendar: {
     outline: box(edge, 4.5, span, 12.5, outerRadius) + 'M3 8.6h14M7 3v2.7m6-2.7v2.7',
@@ -156,6 +161,9 @@ export const iconShapes = {
     outline: 'M3 6h14M7.5 6V4.5Q7.5 3 9 3h2q1.5 0 1.5 1.5V6M4.5 6v8q0 3 3 3h5q3 0 3-3V6M8 9.5v4m4-4v4',
     filled: 'M3 8h14v6.2q0 3.8-3.8 3.8H6.8Q3 18 3 14.2ZM3 4.5h3.3Q6.3 2 8.8 2h2.4q2.5 0 2.5 2.5H17a1 1 0 0 1 0 2H3a1 1 0 0 1 0-2Z'
       + box(6.9, 10, 2, 5.6, 1) + box(11.1, 10, 2, 5.6, 1),
+  },
+  trophy: {
+    outline: 'M6 3h8v5a4 4 0 0 1-8 0ZM6 5H3v1a4 4 0 0 0 4 4m7-5h3v1a4 4 0 0 1-4 4m-3 2v5m-3 0h6',
   },
   check: { outline: check },
   checkCircle: { outline: circle(10, 10, 7) + 'M6.6 10 2.3 2.4 4.6-4.8', filled: circle(10, 10, 8) + smallCheckCutout },

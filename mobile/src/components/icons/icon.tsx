@@ -2,7 +2,7 @@ import { Platform, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { iconTokens } from './icon-tokens';
-import { type IconName, iconShapes } from './shapes';
+import { type IconName, type Shape, iconShapes } from './shapes';
 
 export type IconProps = {
   name: IconName;
@@ -18,7 +18,7 @@ export function Icon({
   name, color, size = iconTokens.standardSize, variant = 'outline',
   strokeWidth = iconTokens.strokeWidth, opacity = 1, style,
 }: IconProps) {
-  const shape: { outline: string; filled?: string; dots?: string } = iconShapes[name];
+  const shape: Shape = iconShapes[name];
   const filled = variant === 'filled' ? shape.filled : undefined;
 
   return (

@@ -25,10 +25,22 @@ export function ProfileAvatar({ uri, size = profileAvatarSize, partner = false, 
         borderRadius: size / 2,
         backgroundColor: partner ? colors.secondary : colors.primary,
       }]}>
-      <Icon name="avatarSpark" variant="filled" color="#FFFFFF" size={Math.round(size * 0.58)} />
+      <Icon name="avatarSpark" variant="filled" color={colors.onAvatar} size={Math.round(size * 0.58)} />
       {!!uri && (
         <Image source={uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessible={false} />
       )}
+    </View>
+  );
+}
+
+export function PartnerAvatar({ size }: { size: number }) {
+  const colors = useTheme();
+  const styles = useStyles();
+  return (
+    <View aria-hidden style={[styles.avatar, {
+      width: size, height: size, borderRadius: size / 2, backgroundColor: colors.secondary,
+    }]}>
+      <Icon name="account" variant="filled" size={Math.round(size * 0.6)} color={colors.onAvatar} />
     </View>
   );
 }

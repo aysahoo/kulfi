@@ -56,7 +56,7 @@ export default function SplashLabScreen() {
             accessibilityState={{ selected: section === name }}
             onPress={() => setSection(name)}
             style={({ pressed }) => [styles.button, pressed && styles.pressed, section === name && styles.selected]}>
-            <ThemedText type="smallBold" themeColor={section === name ? 'accent' : 'text'}>{name}</ThemedText>
+            <ThemedText type="smallBold" themeColor={section === name ? 'selectedText' : 'text'}>{name}</ThemedText>
           </Pressable>
         ))}
       </View>
@@ -155,7 +155,7 @@ const useStyles = themed(colors => StyleSheet.create({
     borderRadius: 16,
   },
   pressed: { transform: [{ translateY: 2 }] },
-  selected: { borderColor: colors.sky, backgroundColor: colors.backgroundSelected },
+  selected: { borderColor: colors.accent, backgroundColor: colors.backgroundSelected },
   input: {
     minHeight: 44,
     paddingHorizontal: Spacing.three,
